@@ -32,7 +32,7 @@ const {
 const escapeRegex = (value) =>
   String(value ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const REFRESH_TOKEN_TTL_MS = 365 * 24 * 60 * 60 * 1000; // 1 year; renews every time it's used
 const REFRESH_COOKIE_NAME = "refreshToken";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -67,6 +67,12 @@ const setRefreshCookie = (res, rawToken, expiresAt) => {
 const clearRefreshCookie = (res) => {
   res.clearCookie(REFRESH_COOKIE_NAME, REFRESH_COOKIE_OPTIONS);
 };
+
+// The cookie works in most browsers; Safari blocks it, so the app can also send the token itself.
+const getRawRefreshToken = (req) =>
+  req.cookies?.[REFRESH_COOKIE_NAME] ||
+  (typeof req.body?.refreshToken === "string" ? req.body.refreshToken : null);
+
 
 const signAccessToken = (id, type) =>
   jwt.sign({ id, type }, process.env.JWT_SECRET, {
@@ -434,6 +440,7 @@ router.post(
       return res.status(200).json({
         user: safeUser,
         accessToken,
+        refreshToken: rawToken,
       });
 
     } catch (err) {
@@ -492,6 +499,7 @@ router.post(
       return res.status(200).json({
         staff: safeStaff,
         accessToken,
+        refreshToken: rawToken,
       });
 
     } catch (err) {
@@ -699,7 +707,7 @@ router.put("/staff/:id/promote", authenticate, requireAdmin, async (req, res) =>
 // ─────────────────────────────────────────
 router.post("/refresh", async (req, res) => {
   try {
-    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
+    const rawToken = getRawRefreshToken(req);
  
     if (!rawToken) {
       return res.status(401).json({ message: "No refresh token provided." });
@@ -736,7 +744,7 @@ router.post("/refresh", async (req, res) => {
 // ─────────────────────────────────────────
 router.post("/logout", async (req, res) => {
   try {
-    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
+    const rawToken = getRawRefreshToken(req);
 
     if (rawToken) {
       await RefreshToken.updateOne(

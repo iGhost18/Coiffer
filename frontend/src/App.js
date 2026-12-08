@@ -33,6 +33,9 @@ import { useEffect } from "react"; // add useEffect to your existing React impor
 import socket from "./socket"; // adjust path to match where your socket.js actually lives
 import { getAuthToken } from "./socket";
 import InstallPrompt from "./components/install/InstallPrompt";
+import { Terms, Privacy, RefundPolicy } from "./pages/legal/Legal";
+
+
 
      
 
@@ -83,6 +86,9 @@ function App() {
           <Route path="/map" element={<StaffMap />} />
           <Route path="/userprofile/:username" element={<Userprofile />} />
           <Route path="/staffprofile/:id" element={<Staffprofile />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/refund-policy" element={<RefundPolicy />} />
 
           {/* ───────── AUTH / REGISTRATION — always public ───────── */}
           <Route path="/login" element={user || staff ? <Navigate to="/Feed" replace /> : <LoginReg />} />

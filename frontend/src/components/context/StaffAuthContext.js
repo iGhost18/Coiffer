@@ -80,6 +80,16 @@ export const StaffAuthContextProvider = ({ children }) => {
         }
     }, [state.staff?.accessToken]);
 
+    useEffect(() => {
+        const onRefreshed = (e) => {
+            if (e.detail.kind === "staff") {
+                dispatch({ type: "UPDATE_STAFF", payload: { accessToken: e.detail.token } });
+            }
+        };
+        window.addEventListener("token-refreshed", onRefreshed);
+        return () => window.removeEventListener("token-refreshed", onRefreshed);
+    }, []);
+
     return (
         <StaffAuthContext.Provider
             value={{

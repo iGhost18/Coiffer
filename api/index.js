@@ -207,12 +207,15 @@ API ROUTES
 app.use("/api/staff", staffRoute);
 app.use("/api/user", userRoute);
 
+const authLimiter = rateLimit({ windowMs: 15 * 60_000, max: 30 });
+const refreshLimiter = rateLimit({ windowMs: 15 * 60_000, max: 600 });
+
 app.use(
     "/api/auth",
-    rateLimit({
-        windowMs: 15 * 60_000,
-        max: 30,
-    }),
+    (req, res, next) =>
+        req.path === "/refresh"
+            ? refreshLimiter(req, res, next)
+            : authLimiter(req, res, next),
     authRoute
 );
 
