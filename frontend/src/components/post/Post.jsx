@@ -15,6 +15,34 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 
+
+const blockEnterSubmit = (e) => {
+  if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
+};
+
+function cloudinaryPoster(src) {
+  if (!src.includes("res.cloudinary.com") || !src.includes("/video/upload/")) {
+    return undefined;
+  }
+  return src
+    .replace("/video/upload/", "/video/upload/so_0,w_800,q_auto/")
+    .replace(/\.[a-z0-9]+(\?.*)?$/i, ".jpg");
+}
+
+function PostVideo({ src }) {
+  return (
+    <video
+      src={`${src}#t=0.001`}
+      poster={cloudinaryPoster(src)}
+      className="PostImg"
+      controls
+      playsInline
+      preload="metadata"
+    />
+  );
+}
+
+
 export default function Post({ post, onPostDeleted, onPostUpdated }) {
 
     const [postStaff, setPostStaff] = useState({});
@@ -430,7 +458,7 @@ export default function Post({ post, onPostDeleted, onPostUpdated }) {
                     {images.length === 1 ? (
                         <div className="PostImgSlide">
                             {images[0].type === "video" ? (
-                                <video src={getImage(images[0].url)} className="PostImg" controls playsInline preload="metadata" />
+                                <PostVideo src={getImage(images[0].url)} />
                             ) : (
                                 <img src={getImage(images[0].url)} alt="" className="PostImg" />
                             )}
@@ -446,13 +474,7 @@ export default function Post({ post, onPostDeleted, onPostUpdated }) {
                                 {images.map((item, i) => (
                                     <SwiperSlide key={i}>
                                         {item.type === "video" ? (
-                                            <video
-                                                src={getImage(item.url)}
-                                                className="PostImg"
-                                                controls
-                                                playsInline
-                                                preload="metadata"
-                                            />
+                                            <PostVideo src={getImage(item.url)} />
                                         ) : (
                                             <img src={getImage(item.url)} alt="" className="PostImg" />
                                         )}
@@ -586,6 +608,7 @@ export default function Post({ post, onPostDeleted, onPostUpdated }) {
                                             {openReplyFor === c._id && currentUser && (
                                                 <form
                                                     className="PostReplyForm"
+                                                    onKeyDown={blockEnterSubmit}
                                                     onSubmit={(e) => {
                                                         e.preventDefault();
                                                         handleReplySubmit(c._id);
@@ -621,7 +644,7 @@ export default function Post({ post, onPostDeleted, onPostUpdated }) {
                     )}
 
                     {currentUser && (
-                        <form className="PostCommentForm" onSubmit={handleAddComment}>
+                        <form className="PostCommentForm" onSubmit={handleAddComment} onKeyDown={blockEnterSubmit}>
                             <input
                                 type="text"
                                 className="PostCommentInput"

@@ -19,6 +19,10 @@ const FEELINGS = [
 
 const DEFAULT_AVATAR = "/assets/person/noAvatar.png";
 
+const blockEnterSubmit = (e) => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
+};
+
 export default function Share({ onPostCreated }) {
     const { staff } = useContext(StaffAuthContext);
     const desc = useRef();
@@ -203,7 +207,7 @@ export default function Share({ onPostCreated }) {
     return (
         <div className='Share'>
             <div className="ShareWrapper">
-                <form onSubmit={submitHandler}>
+                <form onSubmit={submitHandler} onKeyDown={blockEnterSubmit}>
                     <div className="ShareHeader">
                         <span className="ShareHeaderTitle">New Post</span>
                         <button className="ShareHeaderButton" type="submit" disabled={submitting}>

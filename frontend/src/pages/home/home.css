@@ -285,8 +285,10 @@
 
 @media (max-width: 768px) {
     .Map{
-        height: 50vh;
+        height: auto;
+        min-height: 0;
     }
+    
     .ChooseGridCard{
         flex: 1 1 100%;
         max-width: 400px;

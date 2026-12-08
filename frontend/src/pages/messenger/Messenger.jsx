@@ -227,12 +227,6 @@ export default function Messenger() {
     }
   }, [newMessages]);
 
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit(e);
-    }
-  };
 
   // Send Message — persist first; the server emits to the receiver after saving.
   // Send Message — persist first; the server emits to the receiver after saving.
@@ -446,7 +440,6 @@ export default function Messenger() {
                     placeholder="Write something..."
                     value={newMessages}
                     onChange={(e) => setNewMessages(e.target.value)}
-                    onKeyDown={handleKeyDown}
                     rows={1}
                   />
 
