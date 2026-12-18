@@ -5,7 +5,7 @@
 .Home{
     width: 100%;
     background-color: white;
-    overflow-x: clip;
+    overflow-x: visible;
 }
 .Home .leaflet-container img,
 .Home .leaflet-tile,

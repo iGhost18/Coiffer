@@ -582,13 +582,18 @@ video.PostImg {
 
 @media (max-width: 600px) {
   .Post {
-    width: calc(100% - 20px);
-    max-width: 100%;
-    margin: 10px auto 18px;
-    border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-    overflow: visible;
+    width: calc(100% - 24px) !important;
+    margin: 14px auto !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.20) !important;
+    -webkit-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.20) !important;
+
+    position: relative;
+    z-index: 1;
   }
+
 
   .PostWrapper {
     padding: 10px;
