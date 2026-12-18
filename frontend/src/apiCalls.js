@@ -25,15 +25,31 @@ export const getLoginErrorMessage = (err) => {
     return "Login failed. Please try again.";
 };
 
+
 export const loginCall = async (userCredential, dispatch) => {
     dispatch({ type: "LOGIN_START" });
+
     try {
         const res = await api.post("/api/auth/login", userCredential);
+
+        // Save refresh token for automatic login renewal
+        localStorage.setItem(
+            "coifferRefreshToken",
+            res.data.refreshToken
+        );
+
         dispatch({
             type: "LOGIN_SUCCESS",
-            payload: { ...res.data.user, accessToken: res.data.accessToken },
+            payload: {
+                ...res.data.user,
+                accessToken: res.data.accessToken,
+            },
         });
+
     } catch (err) {
-        dispatch({ type: "LOGIN_FAILURE", payload: getLoginErrorMessage(err) });
+        dispatch({
+            type: "LOGIN_FAILURE",
+            payload: getLoginErrorMessage(err),
+        });
     }
 };

@@ -64,6 +64,10 @@
   color: #9ca3af;
 }
 
+.form-message-info{
+  color: rgba(255, 255, 255, 0.55);
+}
+
 /* BUTTON */
 
 .primary-btn {

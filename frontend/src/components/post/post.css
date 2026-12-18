@@ -12,6 +12,7 @@
 
 .PostWrapper {
   padding: 10px;
+  box-sizing: border-box;
 }
 
 /* ---------- Top row (avatar, name, date, menu) ---------- */
@@ -167,9 +168,11 @@
    so the media runs edge to edge across the whole post. */
 .PostImgWrapper {
   position: relative;
-  margin: 12px -10px 0;
+  width: 100%;
+  margin: 12px 0 0;
   background: #0b0b0b;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .PostImgSlide {
@@ -186,7 +189,7 @@
   max-height: 640px;
   max-height: min(75dvh, 640px);
   object-fit: contain;
-  background: #0b0b0b;
+  background: #fff;
   border-radius: 0;
 }
 

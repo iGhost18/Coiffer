@@ -7,7 +7,7 @@ import socket from "../../socket";
 
 import { AuthContext } from "../context/AuthContext";
 import { StaffAuthContext } from "../context/StaffAuthContext";
-import ShareProfileModal from "../shareProfileModal/ShareProfileModal"; // adjust if your folder differs
+import ShareProfileModal from "../shareprofile/ShareProfileModal"; // adjust if your folder differs
 
 const MAP_ROUTE = "/map"; // change to the route of your map page
 

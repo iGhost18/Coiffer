@@ -1,9 +1,10 @@
 import "./staffLogin.css";
 import { useState, useContext } from "react";
 import api from "../../api";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { StaffAuthContext } from "../../components/context/StaffAuthContext";
 import CircularProgress from "@mui/material/CircularProgress";
+
 
 
 // Turns whatever the server (or network) gave us into one readable line
@@ -54,6 +55,11 @@ export default function StaffLogin() {
         password,
       });
 
+      localStorage.setItem(
+        "coifferRefreshToken",
+        res.data.refreshToken
+      );
+
       dispatch({
         type: "LOGIN_SUCCESS",
         payload: {
@@ -99,7 +105,7 @@ export default function StaffLogin() {
           maxLength={128}
           required
         />
-        <p>
+        <p className="form-message-info">
           By continuing you agree to our <Link to="/terms">Terms</Link> and{" "}
           <Link to="/privacy">Privacy Policy</Link>.
         </p>

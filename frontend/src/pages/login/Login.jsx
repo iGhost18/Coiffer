@@ -1,5 +1,6 @@
 import { useRef, useContext, useState } from "react";
 import "./login.css";
+import { Link } from "react-router-dom";
 import { loginCall } from "../../apiCalls";
 import { COUNTRIES } from "../../utils/countries";
 import { AuthContext } from "../../components/context/AuthContext";
@@ -119,6 +120,11 @@ export default function LoginReg() {
                   <label>Password</label>
                   <input type="password" placeholder="••••••••" ref={password} required />
                 </div>
+
+                <p className="form-message-info">
+                  By continuing you agree to our <Link to="/terms">Terms</Link> and{" "}
+                  <Link to="/privacy">Privacy Policy</Link>.
+                </p>
 
                 {error && (
                   <p className="form-message error" role="alert">
@@ -246,10 +252,7 @@ export default function LoginReg() {
                     ))}
                   </select>
                 </div>
-                <p>
-                  By continuing you agree to our <Link to="/terms">Terms</Link> and{" "}
-                  <Link to="/privacy">Privacy Policy</Link>.
-                </p>
+      
                 {registerError && <p className="form-message error">{registerError}</p>}
 
                 <button className="primary-btn" type="submit">
