@@ -1,33 +1,41 @@
+
 /* =========================================================
    POST CARD
    ========================================================= */
 
 .Post {
   width: 50%;
-  margin: 10px auto;
+  max-width: 900px;
+  margin: 12px auto 18px;
   background: #fff;
   border-radius: 12px;
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  position: relative;
+  box-sizing: border-box;
+  overflow: visible;
 }
 
 .PostWrapper {
   padding: 10px;
   box-sizing: border-box;
+  min-width: 0;
 }
 
-/* ---------- Top row (avatar, name, date, menu) ---------- */
+/* ---------- Top row ---------- */
 
 .PostTop {
-  position: relative; /* anchors the dropdown menu below */
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-width: 0;
 }
 
 .PostTopLeft {
   display: flex;
   align-items: center;
   min-width: 0;
+  flex: 1;
 }
 
 .PostProfileImg {
@@ -45,14 +53,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
 }
 
 .PostDate {
   font-size: small;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
-/* ---------- Dropdown menu (edit / delete) ---------- */
+/* ---------- Dropdown menu ---------- */
 
 .PostMenu {
   position: absolute;
@@ -63,7 +73,8 @@
   border: 1px solid #ddd;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  z-index: 10;
+  z-index: 20;
+  overflow: hidden;
 }
 
 .PostMenuItem {
@@ -86,12 +97,14 @@
   flex-direction: column;
   gap: 8px;
   width: 100%;
+  min-width: 0;
 }
 
 .PostEditForm textarea,
 .PostEditForm input {
   width: 100%;
-  font-size: 16px; /* stops iOS zooming on focus */
+  box-sizing: border-box;
+  font-size: 16px;
   font-family: inherit;
 }
 
@@ -100,10 +113,11 @@
   gap: 8px;
 }
 
-/* ---------- Body: text, meta, tags ---------- */
+/* ---------- Post body ---------- */
 
 .PostCenter {
   margin: 20px 0;
+  min-width: 0;
 }
 
 .PostText {
@@ -162,15 +176,13 @@
   text-decoration: underline;
 }
 
-/* ---------- Images / video: full width ---------- */
+/* ---------- Images and videos ---------- */
 
-/* The -10px side margins cancel the card's 10px padding,
-   so the media runs edge to edge across the whole post. */
 .PostImgWrapper {
   position: relative;
-  width: 100%;
-  margin: 12px 0 0;
-  background: #0b0b0b;
+  width: auto;
+  margin: 12px -10px 0;
+  background: #000;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -178,32 +190,33 @@
 .PostImgSlide {
   display: block;
   width: 100%;
+  min-width: 0;
 }
 
-/* Full width, natural height. Very tall photos and videos are capped
-   and shown whole (dark bars at the sides) instead of being cropped. */
 .PostImg {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
-  max-height: 640px;
+  max-height: min(75vh, 640px);
   max-height: min(75dvh, 640px);
   object-fit: contain;
-  background: #fff;
+  object-position: center;
+  background: #000;
   border-radius: 0;
 }
 
-/* Holds the space while a video's size is still unknown, so the feed doesn't jump */
+/* Keep videos proportional and avoid cropping */
 video.PostImg {
-  aspect-ratio: auto 16 / 9;
+  aspect-ratio: auto;
 }
 
-/* ---------- Carousel (2 or more items) ---------- */
+/* ---------- Carousel ---------- */
 
-/* Every slide shares one frame, so the post doesn't change height as you swipe */
 .PostImgWrapper--carousel {
+  width: auto;
   aspect-ratio: 4 / 5;
-  max-height: 640px;
+  max-height: min(75vh, 640px);
   max-height: min(75dvh, 640px);
 }
 
@@ -224,6 +237,7 @@ video.PostImg {
   width: 100%;
   height: 100%;
   max-height: none;
+  object-fit: contain;
 }
 
 .PostImgWrapper--carousel video.PostImg {
@@ -267,19 +281,21 @@ video.PostImg {
   opacity: 1;
 }
 
-/* ---------- Action bar (like, comment, save) ---------- */
+/* ---------- Action bar ---------- */
 
 .PostBottom {
-  margin-top: 20px;
+  margin-top: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 30px;
 }
 
 .PostBottomLeft {
   display: flex;
   align-items: center;
   margin-left: 30px;
+  min-width: 0;
 }
 
 .PostBottomRight {
@@ -298,7 +314,7 @@ video.PostImg {
 }
 
 .PostActionIcon:hover {
-  transform: scale(1.15);
+  transform: scale(1.12);
 }
 
 .PostBottomRight .PostActionIcon {
@@ -352,6 +368,8 @@ video.PostImg {
 .PostCommentsSection {
   border-top: 1px solid #efefef;
   padding: 10px 16px 12px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .PostNoComments {
@@ -373,6 +391,7 @@ video.PostImg {
   display: flex;
   gap: 8px;
   align-items: flex-start;
+  min-width: 0;
 }
 
 .PostCommentAvatar {
@@ -429,6 +448,7 @@ video.PostImg {
 .PostReplyForm {
   display: flex;
   gap: 8px;
+  min-width: 0;
 }
 
 .PostReplyForm {
@@ -441,7 +461,8 @@ video.PostImg {
   padding: 8px 14px;
   border: 1px solid #e0e0e0;
   border-radius: 20px;
-  font-size: 16px; /* 16px stops iOS zooming on focus */
+  font-size: 16px;
+  box-sizing: border-box;
 }
 
 .PostCommentInput:focus {
@@ -456,6 +477,7 @@ video.PostImg {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .PostCommentSubmit:disabled {
@@ -472,21 +494,22 @@ video.PostImg {
   margin-top: 8px;
   padding-left: 14px;
   border-left: 2px solid #efefef;
+  min-width: 0;
 }
 
 .PostReply {
   display: flex;
   gap: 8px;
   align-items: flex-start;
+  min-width: 0;
 }
 
-/* must come after .PostCommentAvatar so it wins */
 .PostReplyAvatar {
   width: 22px;
   height: 22px;
 }
 
-/* ---------- Profile grid view ---------- */
+/* ---------- Profile grid ---------- */
 
 .PostGrid {
   display: grid;
@@ -535,37 +558,174 @@ video.PostImg {
 }
 
 /* =========================================================
-   RESPONSIVE
+   TABLET
    ========================================================= */
 
-@media (max-width: 900px) {
+@media (min-width: 601px) and (max-width: 900px) {
   .Post {
     width: 80%;
-  }
-}
-
-@media (max-width: 600px) {
-  .Post {
-    width: 100%;
-    margin: 10px 0;
-    border-radius: 0;
-  }
-
-  .PostText,
-  .PostMeta,
-  .PostTags {
-    padding-left: 12px;
+    max-width: 760px;
   }
 
   .PostBottomLeft {
-    margin-left: 12px;
+    margin-left: 20px;
   }
 
   .PostBottomRight {
-    margin-right: 12px;
+    margin-right: 20px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+  .Post {
+    width: calc(100% - 20px);
+    max-width: 100%;
+    margin: 10px auto 18px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    overflow: visible;
+  }
+
+  .PostWrapper {
+    padding: 10px;
+  }
+
+  .PostTop {
+    gap: 6px;
+  }
+
+  .PostProfileImg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .PostUsername {
+    font-size: 14px;
+    margin: 0 8px;
+  }
+
+  .PostDate {
+    font-size: 11px;
+  }
+
+  .PostCenter {
+    margin: 14px 0;
+  }
+
+  .PostText {
+    margin: 8px;
+    padding-left: 4px;
+    font-size: 15px;
+  }
+
+  .PostMeta {
+    padding-left: 8px;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .PostTags {
+    margin-left: 8px;
+    padding-left: 8px;
+    font-size: 12px;
+  }
+
+  /* Media extends to the inner edges of the card */
+  .PostImgWrapper {
+    width: auto;
+    margin: 12px -10px 0;
+    border-radius: 0;
+  }
+
+  .PostImg {
+    width: 100%;
+    max-width: 100%;
+    max-height: min(75vh, 600px);
+    max-height: min(75dvh, 600px);
+    object-fit: contain;
+  }
+
+  .PostImgWrapper--carousel {
+    aspect-ratio: 4 / 5;
+    max-height: min(75vh, 600px);
+    max-height: min(75dvh, 600px);
+  }
+
+  .PostImgWrapper--carousel .PostImg {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: contain;
+  }
+
+  .PostBottom {
+    margin-top: 15px;
+    padding-bottom: 2px;
+  }
+
+  .PostBottomLeft {
+    margin-left: 8px;
+  }
+
+  .PostBottomRight {
+    margin-right: 8px;
+  }
+
+  .PostActionIcon {
+    font-size: 21px;
   }
 
   .PostCommentsSection {
     padding: 10px 12px 12px;
+  }
+
+  .PostCommentsList {
+    max-height: 240px;
+  }
+
+  .PostGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+}
+
+/* =========================================================
+   SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 380px) {
+  .Post {
+    width: calc(100% - 14px);
+    margin: 8px auto 14px;
+  }
+
+  .PostUsername {
+    font-size: 13px;
+    margin: 0 6px;
+  }
+
+  .PostDate {
+    font-size: 10px;
+  }
+
+  .PostProfileImg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .PostText {
+    font-size: 14px;
+  }
+
+  .PostBottomLeft {
+    margin-left: 5px;
+  }
+
+  .PostBottomRight {
+    margin-right: 5px;
   }
 }
