@@ -40,47 +40,53 @@ function PostVideo({ src }) {
   const ref = useRef(null);
   const [nearScreen, setNearScreen] = useState(false);
   const [useOriginal, setUseOriginal] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   // Start buffering once the video is within ~800px of the screen
   // (so it is ready by the time you scroll or swipe to it).
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+   useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
 
-    if (typeof IntersectionObserver === "undefined") {
-      setNearScreen(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setNearScreen(true);
-          observer.disconnect();
+        if (typeof IntersectionObserver === "undefined") {
+        setNearScreen(true);
+        return;
         }
-      },
-      { rootMargin: "800px" }
-    );
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+        const observer = new IntersectionObserver(
+        ([entry]) => {
+            if (entry.isIntersecting) {
+            setNearScreen(true);
+            observer.disconnect();
+            }
+        },
+        { rootMargin: "800px" }
+        );
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
   const videoSrc = useOriginal ? src : optimizedVideoUrl(src);
 
-  return (
-    <video
-      ref={ref}
-      src={`${videoSrc}#t=0.001`}
-      poster={cloudinaryPoster(src)}
-      className="PostImg"
-      controls
-      playsInline
-      preload={nearScreen ? "auto" : "metadata"}
-      // If the lighter copy can't be served, fall back to the original upload
-      onError={() => setUseOriginal(true)}
-    />
-  );
+    return (
+        <div className={`PostVideoBox${playing ? " is-playing" : ""}`}>
+        <video
+            ref={ref}
+            src={`${videoSrc}#t=0.001`}
+            poster={cloudinaryPoster(src)}
+            className="PostImg"
+            controls
+            playsInline
+            preload={nearScreen ? "auto" : "metadata"}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+            // If the lighter copy can't be served, fall back to the original upload
+            onError={() => setUseOriginal(true)}
+        />
+        </div>
+    );
 }
 
 

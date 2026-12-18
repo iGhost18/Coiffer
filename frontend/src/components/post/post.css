@@ -751,3 +751,31 @@ video.PostImg {
     margin-right: 5px;
   }
 }
+
+
+/* Wrapper around each video. It keeps the same size rules as before,
+   so single posts and carousels lay out exactly as they did. */
+.PostVideoBox {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* iPhone/iPad only: draw the dark fade that Chrome's player draws by itself */
+@supports (-webkit-touch-callout: none) {
+  .PostVideoBox::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 90px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+    pointer-events: none; /* taps still reach the video */
+    transition: opacity 0.25s ease;
+  }
+
+  .PostVideoBox.is-playing::after {
+    opacity: 0;
+  }
+}
