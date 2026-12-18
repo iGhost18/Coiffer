@@ -3,7 +3,7 @@ import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
 import { BiComment } from "react-icons/bi";
 import { MdRoom, MdLabel } from "react-icons/md";
 import { BsBookmark, BsBookmarkFill, BsThreeDots } from "react-icons/bs";
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import api from '../../api';
 import { format } from "timeago.js"
 import { Link } from 'react-router-dom';
@@ -29,15 +29,56 @@ function cloudinaryPoster(src) {
     .replace(/\.[a-z0-9]+(\?.*)?$/i, ".jpg");
 }
 
+// A lighter copy of the video for the feed: smaller file = starts faster and
+// buffers faster on mobile data. c_limit never upscales; raise w_720 for sharper video.
+function optimizedVideoUrl(src) {
+  if (!src.includes("res.cloudinary.com") || !src.includes("/video/upload/")) return src;
+  return src.replace("/video/upload/", "/video/upload/q_auto,c_limit,w_720/");
+}
+
 function PostVideo({ src }) {
+  const ref = useRef(null);
+  const [nearScreen, setNearScreen] = useState(false);
+  const [useOriginal, setUseOriginal] = useState(false);
+
+  // Start buffering once the video is within ~800px of the screen
+  // (so it is ready by the time you scroll or swipe to it).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setNearScreen(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearScreen(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "800px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const videoSrc = useOriginal ? src : optimizedVideoUrl(src);
+
   return (
     <video
-      src={`${src}#t=0.001`}
+      ref={ref}
+      src={`${videoSrc}#t=0.001`}
       poster={cloudinaryPoster(src)}
       className="PostImg"
       controls
       playsInline
-      preload="metadata"
+      preload={nearScreen ? "auto" : "metadata"}
+      // If the lighter copy can't be served, fall back to the original upload
+      onError={() => setUseOriginal(true)}
     />
   );
 }
@@ -454,7 +495,7 @@ export default function Post({ post, onPostDeleted, onPostUpdated }) {
                     </div>
                 )}
                {images.length > 0 && (
-               <div className="PostImgWrapper">
+               <div className={`PostImgWrapper ${images.length > 1 ? "PostImgWrapper--carousel" : ""}`}>
                     {images.length === 1 ? (
                         <div className="PostImgSlide">
                             {images[0].type === "video" ? (

@@ -77,7 +77,7 @@ const getRawRefreshToken = (req) =>
 const signAccessToken = (id, type) =>
   jwt.sign({ id, type }, process.env.JWT_SECRET, {
     algorithm: "HS256",
-    expiresIn: "1h",
+    expiresIn: "365",
   });
 
 const loginLimiter = rateLimit({

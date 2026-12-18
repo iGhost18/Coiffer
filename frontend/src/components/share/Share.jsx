@@ -5,6 +5,7 @@ import {
 } from "react-icons/md";
 import { useContext, useRef, useState, useEffect } from 'react';
 import { StaffAuthContext } from '.././context/StaffAuthContext';
+import { useUploads } from '../context/UploadContext';
 import api from '../../api';
 
 const FEELINGS = [
@@ -19,19 +20,20 @@ const FEELINGS = [
 
 const DEFAULT_AVATAR = "/assets/person/noAvatar.png";
 
+// Enter never submits the post, on any device. Use the Share button.
 const blockEnterSubmit = (e) => {
     if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
 };
 
 export default function Share({ onPostCreated }) {
     const { staff } = useContext(StaffAuthContext);
+    const { startPostUpload, uploading } = useUploads();
     const desc = useRef();
 
     const [file, setFile] = useState(null);
     // Each preview: { url, type, muted }. "muted" means the sound is removed
     // from that video before it is uploaded. Kept in the same order as `file`.
     const [previews, setPreviews] = useState([]);
-    const [submitting, setSubmitting] = useState(false);
 
     // Only one of these can be open at a time — this is what fixes the overlap.
     const [activePanel, setActivePanel] = useState(null); // 'tag' | 'location' | 'feelings' | null
@@ -136,45 +138,31 @@ export default function Share({ onPostCreated }) {
         setActivePanel(null);
     };
 
-    const submitHandler = async (e) => {
+    // Hands everything to the upload manager (which lives above all pages),
+    // then clears the form straight away. The upload carries on in the
+    // background, so you can leave this page while it runs.
+    const submitHandler = (e) => {
         e.preventDefault();
-        setSubmitting(true);
 
-        try {
-            let media = [];
-            if (file && file.length > 0) {
-                for (let i = 0; i < file.length; i++) {
-                    const f = file[i];
-                    const isVideo = f.type.startsWith("video/");
-                    const formData = new FormData();
-                    formData.append("file", f);
-                    formData.append("resourceType", isVideo ? "video" : "image");
-                    // true = the server removes the sound before storing the video
-                    formData.append("muteAudio", isVideo && previews[i]?.muted ? "true" : "false");
-                    const res = await api.post("/api/upload", formData);
-                    const data = res.data;
-                    if (data.url) media.push({ url: data.url, type: isVideo ? "video" : "image" });
-                }
-            }
+        if (uploading) {
+            alert("Your previous post is still uploading. Please wait for it to finish.");
+            return;
+        }
 
-            const newPost = {
+        const started = startPostUpload({
+            files: file || [],
+            mutedFlags: previews.map((p) => p.muted),
+            post: {
                 staffId: staff._id,
                 desc: desc.current.value,
-                img: media,
                 tags,
                 location,
                 feeling: feeling ? feeling.label : null,
-            };
+            },
+            onPostCreated,
+        });
 
-            const savedPost = await api.post("/api/post", newPost);
-            resetForm();
-            onPostCreated(savedPost.data);
-        } catch (err) {
-            console.error("Post submission failed:", err);
-            alert("Couldn't share your post. Check that the server is running and try again.");
-        } finally {
-            setSubmitting(false);
-        }
+        if (started) resetForm();
     };
 
     useEffect(() => {
@@ -210,8 +198,8 @@ export default function Share({ onPostCreated }) {
                 <form onSubmit={submitHandler} onKeyDown={blockEnterSubmit}>
                     <div className="ShareHeader">
                         <span className="ShareHeaderTitle">New Post</span>
-                        <button className="ShareHeaderButton" type="submit" disabled={submitting}>
-                            {submitting ? "Sharing…" : "Share"}
+                        <button className="ShareHeaderButton" type="submit" disabled={uploading}>
+                            {uploading ? "Uploading…" : "Share"}
                         </button>
                     </div>
 

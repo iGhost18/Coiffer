@@ -34,11 +34,7 @@ import socket from "./socket"; // adjust path to match where your socket.js actu
 import { getAuthToken } from "./socket";
 import InstallPrompt from "./components/install/InstallPrompt";
 import { Terms, Privacy, RefundPolicy } from "./pages/legal/Legal";
-
-
-
-     
-
+import About from "./pages/about/About";
 
 
 
@@ -111,6 +107,7 @@ function App() {
           <Route path="/checkout" element={<RequireAuth><Checkout/></RequireAuth>} />
           <Route path="/dashboard" element={<RequireAuth><Dashboard/></RequireAuth>} />
           <Route path="/saves" element={<RequireAuth><Saves /></RequireAuth>} />
+          <Route path="/about" element={<About />} />
           <Route path="/staffsettings/:id" element={<RequireAuth><StaffSettings /></RequireAuth>} />
           <Route path="/payment/flutterwave/callback" element={<RequireAuth><PaymentCallback /></RequireAuth>} />
         </Routes>

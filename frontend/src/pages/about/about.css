@@ -1,0 +1,249 @@
+.About {
+  width: 100%;
+  background: #fff;
+  color: #111;
+  overflow-x: clip;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.About * {
+  box-sizing: border-box;
+}
+
+.AboutTopbar {
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+}
+
+/* ---------- Hero ---------- */
+
+.AboutHero {
+  background: #0b1220;
+  color: #fff;
+  padding: clamp(56px, 10vw, 110px) 20px;
+  text-align: center;
+}
+
+.AboutHeroInner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.AboutKicker {
+  display: inline-block;
+  padding: 5px 14px;
+  border: 1px solid rgba(253, 234, 27, 0.5);
+  border-radius: 999px;
+  color: #fdea1b;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.AboutHero h1 {
+  margin: 18px 0 14px;
+  font-size: clamp(32px, 6vw, 56px);
+  line-height: 1.12;
+}
+
+.AboutAccent {
+  color: #fdea1b;
+}
+
+.AboutHero p {
+  margin: 0 auto;
+  max-width: 600px;
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- Sections ---------- */
+
+.AboutSection {
+  padding: clamp(40px, 7vw, 72px) 20px;
+  text-align: center;
+}
+
+.AboutAlt {
+  background: #f5f5f5;
+}
+
+.AboutSection h2 {
+  margin: 0 0 24px;
+  font-size: clamp(24px, 4vw, 34px);
+}
+
+.AboutStory {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.AboutStory p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: #444;
+}
+
+/* ---------- Feature grid ---------- */
+
+.AboutGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.AboutCard {
+  padding: 28px 22px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+  text-align: left;
+}
+
+.AboutIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: #0b1220;
+  color: #fdea1b;
+}
+
+.AboutCard h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.AboutCard p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #555;
+}
+
+/* ---------- Steps ---------- */
+
+.AboutSteps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 28px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.AboutStepNum {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #fdea1b;
+  color: #1a1a05;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.AboutStep h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.AboutStep p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #555;
+}
+
+/* ---------- Audience cards ---------- */
+
+.AboutAudience {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.AboutAudienceCard {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 26px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 18px;
+  text-align: left;
+}
+
+.AboutAudienceCard--dark {
+  background: #0b1220;
+  border-color: #0b1220;
+  color: #fff;
+}
+
+.AboutAudienceCard h3 {
+  margin: 0 0 14px;
+  font-size: 22px;
+}
+
+.AboutAudienceCard ul {
+  flex: 1;
+  margin: 0 0 20px;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #444;
+}
+
+.AboutAudienceCard--dark ul {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.AboutNote {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.AboutBtn {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.AboutBtn:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.AboutBtn--light {
+  background: #fdea1b;
+  color: #1a1a05;
+}
+
+@media (max-width: 600px) {
+  .AboutCard {
+    padding: 22px 18px;
+  }
+
+  .AboutAudienceCard {
+    padding: 26px 20px;
+  }
+}

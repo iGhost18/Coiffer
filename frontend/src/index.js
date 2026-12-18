@@ -7,6 +7,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { BrowserRouter } from 'react-router-dom';
 import { AuthContextProvider } from './components/context/AuthContext';
 import { StaffAuthContextProvider } from "./components/context/StaffAuthContext";
+import { UploadProvider } from "./components/context/UploadContext";
 import * as Sentry from "@sentry/react";
 
 Sentry.init({
@@ -24,7 +25,9 @@ root.render(
     <BrowserRouter>
       <StaffAuthContextProvider>
         <AuthContextProvider>
-          <App />
+          <UploadProvider>
+            <App />
+          </UploadProvider>
         </AuthContextProvider>
       </StaffAuthContextProvider>
     </BrowserRouter>

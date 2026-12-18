@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./legal.css";
 
@@ -55,22 +56,44 @@ const DOCS = {
   },
 };
 
+// Small row of links. Drop it into the Footer, login and register pages so
+// people can actually find these pages:  <LegalLinks />
+export function LegalLinks({ className = "" }) {
+  return (
+    <nav className={`legal-inline-links ${className}`} aria-label="Legal">
+      <Link to="/terms">Terms</Link>
+      <span aria-hidden="true">·</span>
+      <Link to="/privacy">Privacy</Link>
+      <span aria-hidden="true">·</span>
+      <Link to="/refund-policy">Refunds</Link>
+    </nav>
+  );
+}
+
 function LegalPage({ doc }) {
   const { title, sections } = DOCS[doc];
+
+  // The links at the bottom switch between legal pages, so start each one at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [doc]);
+
   return (
-    <div className="legal">
-      <Link to="/" className="legal-back">← Back</Link>
-      <h1>{title}</h1>
-      <p className="legal-date">Last updated: {UPDATED}</p>
-      {sections.map(([heading, paras]) => (
-        <section key={heading}>
-          <h2>{heading}</h2>
-          {paras.map((p, i) => <p key={i}>{p}</p>)}
-        </section>
-      ))}
-      <p className="legal-links">
-        <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/refund-policy">Refunds</Link>
-      </p>
+    <div className="legal-wrap">
+      <div className="legal">
+        <Link to="/" className="legal-back">← Back</Link>
+        <h1>{title}</h1>
+        <p className="legal-date">Last updated: {UPDATED}</p>
+        {sections.map(([heading, paras]) => (
+          <section key={heading}>
+            <h2>{heading}</h2>
+            {paras.map((p, i) => <p key={i}>{p}</p>)}
+          </section>
+        ))}
+        <p className="legal-links">
+          <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/refund-policy">Refunds</Link>
+        </p>
+      </div>
     </div>
   );
 }

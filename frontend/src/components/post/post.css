@@ -6,8 +6,8 @@
   width: 50%;
   margin: 10px auto;
   background: #fff;
-  border-radius: 4px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+  border-radius: 12px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.15);
 }
 
 .PostWrapper {
@@ -161,13 +161,47 @@
   text-decoration: underline;
 }
 
-/* ---------- Images / carousel ---------- */
+/* ---------- Images / video: full width ---------- */
 
+/* The -10px side margins cancel the card's 10px padding,
+   so the media runs edge to edge across the whole post. */
 .PostImgWrapper {
   position: relative;
-  width: 100%;
-  height: 400px;
+  margin: 12px -10px 0;
+  background: #0b0b0b;
   overflow: hidden;
+}
+
+.PostImgSlide {
+  display: block;
+  width: 100%;
+}
+
+/* Full width, natural height. Very tall photos and videos are capped
+   and shown whole (dark bars at the sides) instead of being cropped. */
+.PostImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 640px;
+  max-height: min(75dvh, 640px);
+  object-fit: contain;
+  background: #0b0b0b;
+  border-radius: 0;
+}
+
+/* Holds the space while a video's size is still unknown, so the feed doesn't jump */
+video.PostImg {
+  aspect-ratio: auto 16 / 9;
+}
+
+/* ---------- Carousel (2 or more items) ---------- */
+
+/* Every slide shares one frame, so the post doesn't change height as you swipe */
+.PostImgWrapper--carousel {
+  aspect-ratio: 4 / 5;
+  max-height: 640px;
+  max-height: min(75dvh, 640px);
 }
 
 .PostImgWrapper .swiper {
@@ -183,21 +217,14 @@
   justify-content: center;
 }
 
-.PostImgSlide {
+.PostImgWrapper--carousel .PostImg {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  max-height: none;
 }
 
-.PostImg {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  border-radius: 10px;
+.PostImgWrapper--carousel video.PostImg {
+  aspect-ratio: auto;
 }
 
 .PostImgCounter {
@@ -227,8 +254,14 @@
   font-size: 14px;
 }
 
+.PostImgWrapper .swiper-pagination-bullet {
+  background: #fff;
+  opacity: 0.55;
+}
+
 .PostImgWrapper .swiper-pagination-bullet-active {
   background: #7b5cff;
+  opacity: 1;
 }
 
 /* ---------- Action bar (like, comment, save) ---------- */
@@ -513,10 +546,6 @@
     width: 100%;
     margin: 10px 0;
     border-radius: 0;
-  }
-
-  .PostImgWrapper {
-    height: 320px;
   }
 
   .PostText,

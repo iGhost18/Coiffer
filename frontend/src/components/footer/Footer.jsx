@@ -1,4 +1,5 @@
 import './footer.css'
+import { Link } from "react-router-dom";
 import LocationPinIcon from '@mui/icons-material/LocationPin';
 import EmailIcon from '@mui/icons-material/Email';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -32,7 +33,10 @@ export default function Footer() {
                 <div className="QuickLinks">
                     <h3 className="Header">Quick Links</h3>
                     <ul>
-                        <li>About us</li>
+                        <li><Link to="/about">About</Link></li>
+                        <li><Link to="/terms">Terms of Service</Link></li>
+                        <li><Link to="/privacy">Privacy Policy</Link></li>
+                        <li><Link to="/refund-policy">Refunds</Link></li>
                     </ul>
                 </div>
                 <div className="Information">
@@ -56,8 +60,8 @@ export default function Footer() {
             <div className="FooterBottom">
                 <span> <CopyrightIcon/>2026 Ghosthebarber. All rights reserved.</span>
                 <div className='FooterBottomB'>
-                <b>Privacy Policy</b>
-                <b>Terms of service</b>
+                <Link to="/privacy"><b>Privacy Policy</b></Link>
+                <Link to="/terms"><b>Terms of service</b></Link>
                 </div>
             </div>
         </div>

@@ -246,7 +246,10 @@ export default function LoginReg() {
                     ))}
                   </select>
                 </div>
-
+                <p>
+                  By continuing you agree to our <Link to="/terms">Terms</Link> and{" "}
+                  <Link to="/privacy">Privacy Policy</Link>.
+                </p>
                 {registerError && <p className="form-message error">{registerError}</p>}
 
                 <button className="primary-btn" type="submit">

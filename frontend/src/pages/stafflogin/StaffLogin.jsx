@@ -99,7 +99,10 @@ export default function StaffLogin() {
           maxLength={128}
           required
         />
-
+        <p>
+          By continuing you agree to our <Link to="/terms">Terms</Link> and{" "}
+          <Link to="/privacy">Privacy Policy</Link>.
+        </p>
         {error && (
           <p className="form-message error" role="alert">
             {error}
