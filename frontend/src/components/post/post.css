@@ -693,6 +693,23 @@ video.PostImg {
   }
 }
 
+@media (max-width: 600px) {
+  .Post {
+    width: calc(100% - 24px) !important;
+    margin: 14px auto 24px !important;
+    background: #fff !important;
+    border-radius: 12px !important;
+
+    box-shadow:
+      0 3px 6px rgba(0, 0, 0, 0.08),
+      0 8px 20px rgba(0, 0, 0, 0.16) !important;
+
+    position: relative;
+    z-index: 2;
+    overflow: visible !important;
+  }
+}
+
 /* =========================================================
    SMALL PHONES
    ========================================================= */
