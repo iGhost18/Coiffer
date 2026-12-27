@@ -114,6 +114,7 @@ if (process.env.NODE_ENV === "production") {
 
 const allowedOrigins = [
     process.env.CLIENT_URL,
+    ...(process.env.EXTRA_ORIGINS || "").split(",").map((s) => s.trim()),
 ].filter(Boolean);
 
 app.use(
