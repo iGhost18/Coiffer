@@ -30,8 +30,13 @@ const emitToUser = (userId, event, payload) => {
 };
 
 const initializeSocket = (server) => {
+  const allowedOrigins = [
+    process.env.CLIENT_URL || "http://localhost:3000",
+    ...(process.env.EXTRA_ORIGINS || "").split(",").map((s) => s.trim()),
+  ].filter(Boolean);
+
   io = new Server(server, {
-    cors: { origin: process.env.CLIENT_URL || "http://localhost:3000", credentials: true },
+    cors: { origin: allowedOrigins, credentials: true },
     maxHttpBufferSize: 1e6,
   });
 
