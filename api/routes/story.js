@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 const Story = require("../models/story");
 const User = require("../models/user");
 const Staff = require("../models/staff");
-const sendPushToOwner = require("../utils/sendPushToOwner");
+const sendPushToOwner = require("../utils/sendPush");
 
 const MAX_CAPTION_LENGTH = 300;
 

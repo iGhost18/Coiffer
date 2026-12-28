@@ -7,7 +7,7 @@ const Notification = require("../models/notification");
 const User = require("../models/user");
 const Staff = require("../models/staff");
 const { sendNotification, sendMessage } = require("../socket/index");
-const sendPushToOwner = require("../utils/sendPushToOwner");
+const sendPushToOwner = require("../utils/sendPush");
 
 // Add Message
 router.post("/", authenticate, async (req, res) => {
