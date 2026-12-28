@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const Story = require("../models/story");
 const User = require("../models/user");
 const Staff = require("../models/staff");
+const sendPushToOwner = require("../utils/sendPushToOwner");
 
 const MAX_CAPTION_LENGTH = 300;
 
@@ -30,6 +31,34 @@ router.post("/", authenticate, async (req, res) => {
     });
 
     const savedStory = await newStory.save();
+    (async () => {
+      const isStaff = req.auth.type === "Staff";
+      const Author = isStaff ? Staff : User;
+      const author = await Author.findById(req.auth.id).select("username followers");
+      if (!author) return;
+
+      // Staff keep a followers list. For users, find who follows them.
+      const filter = isStaff
+        ? { _id: { $in: author.followers || [] } }
+        : { followings: { $in: [req.auth.id, new mongoose.Types.ObjectId(req.auth.id)] } };
+
+      const [users, staff] = await Promise.all([
+        User.find(filter).select("_id"),
+        Staff.find(filter).select("_id"),
+      ]);
+
+      const payload = {
+        title: "New story",
+        body: `${author.username} added to their story.`,
+        url: "/feed",
+      };
+
+      await Promise.all([
+        ...users.map((u) => sendPushToOwner(u._id, "User", payload)),
+        ...staff.map((s) => sendPushToOwner(s._id, "Staff", payload)),
+      ]);
+    })().catch((err) => console.error("Story push failed:", err));
+
     res.status(201).json(savedStory);
   } catch (err) {
     console.error("POST /story failed:", err);

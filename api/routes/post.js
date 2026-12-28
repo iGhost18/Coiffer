@@ -6,6 +6,7 @@ const User = require("../models/user");
 const Staff = require("../models/staff");
 const Notification = require("../models/notification");
 const { sendNotification } = require("../socket/index");
+const sendPushToOwner = require("../utils/sendPushToOwner");
 
 const MAX_DESC_LENGTH = 5000;
 const MAX_COMMENT_LENGTH = 2000;
@@ -135,6 +136,8 @@ router.post("/", authenticate, async (req, res) => {
                     .populate("senderId", "username profilePicture");
 
                 sendNotification(follower._id.toString(), populatedNotification);
+
+                sendPushToOwner(follower._id, "User", { title: "New post", body: `${staff.username} shared a new post.`, url: "/feed" }).catch(console.error);
             })
         );
 
@@ -246,6 +249,8 @@ router.put("/:id/like", authenticate, async (req, res) => {
                 .populate("senderId", "username profilePicture");
 
             sendNotification(receiver._id.toString(), populatedNotification);
+
+            sendPushToOwner(receiver._id, "Staff", { title: "New like", body: `${sender.username} liked your post.`, url: "/feed" }).catch(console.error);
         }
 
         res.status(200).json("liked");
@@ -433,6 +438,8 @@ router.post("/:id/comment", authenticate, async (req, res) => {
                 .populate("senderId", "username profilePicture");
 
             sendNotification(receiver._id.toString(), populatedNotification);
+
+            sendPushToOwner(receiver._id, "Staff", { title: "New comment", body: `${sender.username} commented on your post.`, url: "/feed" }).catch(console.error);
         }
 
         res.status(200).json(savedComment);
@@ -504,6 +511,8 @@ router.put("/:postId/comment/:commentId/like", authenticate, async (req, res) =>
                         .populate("senderId", "username profilePicture");
 
                     sendNotification(receiver._id.toString(), populatedNotification);
+
+                    sendPushToOwner(receiver._id, receiverModel, { title: "New like", body: `${sender.username} liked your comment.`, url: "/feed" }).catch(console.error);
                 }
             }
         }
@@ -585,6 +594,8 @@ router.post("/:postId/comment/:commentId/reply", authenticate, async (req, res) 
                     .populate("senderId", "username profilePicture");
 
                 sendNotification(receiver._id.toString(), populatedNotification);
+
+                sendPushToOwner(receiver._id, receiverModel, { title: "New reply", body: `${sender.username} replied to your comment.`, url: "/feed" }).catch(console.error);
             }
         }
 

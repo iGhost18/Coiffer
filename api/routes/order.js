@@ -19,6 +19,8 @@ const {
 const Order = require("../models/order");
 const Schedule = require("../models/schedule");
 const Product = require("../models/product");
+const Staff = require("../models/staff");
+const sendPushToOwner = require("../utils/sendPush");
 const sendEmail = require("../utils/sendEmail");
 const { deliveryUpdateEmail } = require("../utils/emailTemplates");
 
@@ -395,7 +397,15 @@ router.post(
           scheduleErr
         );
       }
-
+      Staff.find({ isAdmin: true }).select("_id")
+        .then((admins) => Promise.all(admins.map((a) =>
+          sendPushToOwner(a._id, "Staff", {
+            title: "New order",
+            body: `${contact.name} placed an order.`,
+            url: "/", // your admin orders page
+          })
+        )))
+      .catch((err) => console.error("Order push failed:", err));
 
       return res.status(201).json(
         savedOrder
@@ -539,6 +549,13 @@ router.put(
         requestedStatus;
 
       await order.save();
+      if (order.status !== "pending") {
+        sendPushToOwner(order.customerId, "User", {
+          title: "Order update",
+          body: `Your order has been ${order.status}.`,
+          url: "/schedule",
+        }).catch((err) => console.error("Order push failed:", err));
+      }
 
 
       // --------------------------------------------------------
@@ -879,6 +896,12 @@ router.put(
           );
         }
       }
+
+      sendPushToOwner(order.customerId, "User", {
+        title: "Delivery update",
+        body: notificationText,
+        url: "/schedule",
+      }).catch((err) => console.error("Delivery push failed:", err));
 
 
       // --------------------------------------------------------

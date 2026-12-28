@@ -116,7 +116,7 @@ const allowedOrigins = [
     process.env.CLIENT_URL,
     ...(process.env.EXTRA_ORIGINS || "").split(",").map((s) => s.trim()),
 ].filter(Boolean);
-console.log("Allowed origins:", allowedOrigins);
+
 app.use(
   cors({
     origin: (origin, callback) => {

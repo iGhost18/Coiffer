@@ -7,6 +7,7 @@ const Notification = require("../models/notification");
 const User = require("../models/user");
 const Staff = require("../models/staff");
 const { sendNotification, sendMessage } = require("../socket/index");
+const sendPushToOwner = require("../utils/sendPushToOwner");
 
 // Add Message
 router.post("/", authenticate, async (req, res) => {
@@ -105,6 +106,11 @@ router.post("/", authenticate, async (req, res) => {
         // Send the full saved message (with _id) so the client can key on it
         // and later match it against getMessageUpdate events.
         sendMessage(receiver._id.toString(), savedMessage);
+        sendPushToOwner(receiver._id, receiverModel, {
+          title: sender.username,
+          body: "Sent you a message",
+          url: "/", // change to your chat page's path
+        }).catch((err) => console.error("Message push failed:", err));
       }
     }
 

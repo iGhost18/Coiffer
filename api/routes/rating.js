@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const Rating = require("../models/rating");
 const Booking = require("../models/booking");
 const Staff = require("../models/staff");
+const sendPushToOwner = require("../utils/sendPush");
 
 const { authenticate } = require("../middleware/auth");
 
@@ -80,6 +81,11 @@ router.post("/", authenticate, async (req, res) => {
     );
 
     await recomputeStaffRating(staffId);
+    sendPushToOwner(staffId, "Staff", {
+      title: "New rating",
+      body: `A customer rated you ${numericScore} out of 5.`,
+      url: "/", // change to the staff profile or reviews page
+    }).catch((err) => console.error("Rating push failed:", err));
 
     return res.status(200).json(rating);
   } catch (err) {

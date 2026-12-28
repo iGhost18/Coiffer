@@ -19,6 +19,7 @@ const sendPushToOwner = require("../utils/sendPush");
 const { durationToMinutes } = require("../utils/duration");
 const { refundBooking } = require("../utils/payoutRelease");
 
+
 const {
   sendNotification,
   sendMessage,
@@ -760,11 +761,18 @@ router.put("/:id/status", authenticate, async (req, res) => {
       console.error("Booking status email failed:", emailErr);
     }
 
+    const toStaff = isOwnerCustomer;
+    const targetId = toStaff ? booking.staffId : booking.customerId;
+    const targetModel = toStaff ? "Staff" : "User";
+    const alertText = toStaff
+      ? "A customer cancelled their appointment."
+      : `Your appointment has been ${requestedStatus}.`;
+
     try {
-      await sendPushToOwner(booking.customerId, "User", {
+      await sendPushToOwner(targetId, targetModel, {
         title: `Appointment ${requestedStatus}`,
-        body: `Your appointment has been ${requestedStatus}.`,
-        url: "/schedule",
+        body: alertText,
+        url: toStaff ? "/messenger" : "/schedule",
       });
     } catch (pushErr) {
       console.error("Push notification failed:", pushErr);
@@ -803,14 +811,14 @@ router.put("/:id/status", authenticate, async (req, res) => {
     }
 
     const notification = await Notification.create({
-      senderId: booking.staffId,
-      senderModel: "Staff",
-      receiverId: booking.customerId,
-      receiverModel: "User",
+      senderId: toStaff ? booking.customerId : booking.staffId,
+      senderModel: toStaff ? "User" : "Staff",
+      receiverId: targetId,
+      receiverModel: targetModel,
       bookingId: booking._id,
       type: "bookingConfirmed",
-      text: `Your appointment has been ${requestedStatus}.`,
-      link: "/schedule",
+      text: alertText,
+      link: toStaff ? "/messenger" : "/schedule",
     });
 
     const populatedNotification = await Notification.findById(notification._id).populate(
@@ -818,7 +826,7 @@ router.put("/:id/status", authenticate, async (req, res) => {
       "username profilePicture"
     );
 
-    sendNotification(booking.customerId.toString(), populatedNotification);
+    sendNotification(targetId.toString(), populatedNotification);
 
     return res.status(200).json(booking);
   } catch (err) {

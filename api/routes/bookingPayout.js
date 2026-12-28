@@ -5,6 +5,7 @@ const Sentry = require("@sentry/node");
 const Booking = require("../models/booking");
 const { authenticate, requireAdmin } = require("../middleware/auth");
 const { releaseBookingPayout, refundBooking } = require("../utils/payoutRelease");
+const sendPushToOwner = require("../utils/sendPush");
 
 const Staff = require("../models/staff");
 const User = require("../models/user");
@@ -60,6 +61,9 @@ async function notifyDispute(booking, role) {
     });
     const populated = await Notification.findById(n._id).populate("senderId", "username profilePicture");
     sendNotification(String(receiverId), populated);
+
+    sendPushToOwner(receiverId, receiverModel, { title: "Booking dispute", body, url: link })
+    .catch((err) => console.error("Dispute push failed:", err));
   };
 
   // 1) A message in each admin's messenger, plus a notification
@@ -155,6 +159,12 @@ router.post("/:id/confirm-complete", authenticate, async (req, res) => {
         message: `Confirmed. Waiting on the ${role === "customer" ? "staff member" : "customer"}.`,
       });
     }
+
+    sendPushToOwner(
+      role === "customer" ? updated.staffId : updated.customerId,
+      role === "customer" ? "Staff" : "User",
+      { title: "Please confirm", body: "Confirm that your appointment was completed.", url: "/schedule" }
+    ).catch((err) => console.error("Confirm push failed:", err));
 
     try {
       const released = await releaseBookingPayout(updated);

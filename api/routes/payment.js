@@ -745,6 +745,28 @@ async function finalizeSuccessfulPayment(payment, tx) {
     }
     throw createErr;
   }
+  sendPushToOwner(claimed.customerId, "User", {
+    title: "Payment successful",
+    body: `We received your payment of ₦${claimed.amount.toLocaleString()}.`,
+    url: "/schedule",
+  }).catch((err) => console.error("Payment push failed:", err));
+
+  if (createdOrders.length > 0) {
+    Staff.find({ isAdmin: true })
+      .select("_id")
+      .then((admins) =>
+        Promise.all(
+          admins.map((admin) =>
+            sendPushToOwner(admin._id, "Staff", {
+              title: "New order",
+              body: `${contact?.name || "A customer"} placed an order.`,
+              url: "/", // change to your admin orders page
+            })
+          )
+        )
+      )
+      .catch((err) => console.error("Order push failed:", err));
+  }
 
   // Emails are best-effort — a failed send must never undo a successful payment.
   try {

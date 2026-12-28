@@ -3,6 +3,11 @@ const Staff = require("../models/staff");
 const User = require("../models/user");
 const Payment = require("../models/payment");
 const Schedule = require("../models/schedule");
+const sendPushToOwner = require("./sendPush");
+
+const push = (id, model, title, body) =>
+  sendPushToOwner(id, model, { title, body, url: "/schedule" })
+    .catch((err) => console.error("Payout push failed:", err));
 
 const MAX_PAYOUT_ATTEMPTS = 5;
 
@@ -112,6 +117,7 @@ async function releaseBookingPayout(booking, { allowDisputed = false } = {}) {
   await Schedule.findOneAndUpdate({ bookingId: prev._id }, { $set: { status: "completed" } });
   await User.findByIdAndUpdate(prev.customerId, { $addToSet: { cuts: prev._id } });
   await Staff.findByIdAndUpdate(prev.staffId, { $addToSet: { cuts: prev._id } });
+  push(prev.staffId, "Staff", "Payout sent", `Your payout of ₦${prev.staffPayoutAmount.toLocaleString()} is on its way.`);
 
   return Booking.findById(prev._id);
 }
@@ -190,6 +196,8 @@ async function refundBooking(booking) {
 
   await Schedule.findOneAndUpdate({ bookingId: prev._id }, { $set: { status: "cancelled" } });
 
+  push(prev.customerId, "User", "Refund started", `Your refund of ₦${prev.total.toLocaleString()} is being processed.`);
+
   return Booking.findById(prev._id);
 }
 
@@ -224,6 +232,7 @@ async function refundWholePayment(paymentId) {
     { _id: p._id },
     { $set: { refundStatus: "refunded", flutterwaveRefundId: String(data.data?.id ?? "") } }
   );
+  push(p.customerId, "User", "Refund started", `Your refund of ₦${p.amount.toLocaleString()} is being processed.`);
 }
 
 module.exports = { releaseBookingPayout, refundBooking, refundWholePayment };
