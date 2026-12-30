@@ -32,6 +32,23 @@ export default function Messenger() {
   const location = useLocation();
   const navigate = useNavigate();
   const conversationId = location.state?.conversationId;
+  
+  const openedFromLinkRef = useRef(null);
+  const scrolledChatRef = useRef(null);
+
+  useEffect(() => {
+    if (!messages.length) return;
+
+    const chatId = messages[0].conversationId;
+    const firstLoad = scrolledChatRef.current !== chatId;
+    scrolledChatRef.current = chatId;
+
+    // jump straight to the bottom on opening, glide for new messages
+    scrollRef.current?.scrollIntoView({
+      behavior: firstLoad ? "auto" : "smooth",
+      block: "end",
+    });
+  }, [messages]);
 
   useEffect(() => {
     if (!currentUser?._id) return;
@@ -115,13 +132,15 @@ export default function Messenger() {
     };
   }, [currentUser]);
 
+
   useEffect(() => {
-    if (!conversationId || conversation.length === 0) return;
+    if (!conversationId || openedFromLinkRef.current === conversationId) return;
 
-    const selectedConversation = conversation.find((c) => c._id === conversationId);
+    const selected = conversation.find((c) => c._id === conversationId);
 
-    if (selectedConversation) {
-      setCurrentChat(selectedConversation);
+    if (selected) {
+      openedFromLinkRef.current = conversationId;
+      setCurrentChat(selected);
     }
   }, [conversation, conversationId]);
 
@@ -215,7 +234,7 @@ export default function Messenger() {
     return () => {
       cancelled = true;
     };
-  }, [currentChat]);
+  }, [currentChat?._id]);
 
 
 
@@ -255,7 +274,9 @@ export default function Messenger() {
       };
 
       const res = await api.post("/api/message", message);
-      setMessages((prev) => [...prev, res.data]);
+      setMessages((prev) =>
+        prev.some((m) => m._id === res.data._id) ? prev : [...prev, res.data]
+      );
       bumpConversation(currentChat._id);
       setNewMessages("");
       cancelPendingMedia();
@@ -332,6 +353,13 @@ export default function Messenger() {
     });
   }, [messages]);
 
+  const handleChatBack = () => {
+    if (conversationId && currentChat?._id === conversationId) {
+      navigate(-1); // came from a profile
+    } else {
+      setCurrentChat(null); // came from the message list
+    }
+  };
 
 
   return (

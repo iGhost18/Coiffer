@@ -12,6 +12,30 @@
   background-color: #0d0d0d;
 }
 
+.invite-back-btn {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+}
+
+.invite-back-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.invite-back-btn:hover {
+  text-decoration: underline;
+}
+
 .InviteLanding h2 {
   margin-bottom: 1.5rem;
   font-size: 1.8rem;

@@ -346,3 +346,22 @@
 .bookingStatusPill {
   transition: background 0.2s ease, color 0.2s ease;
 }
+
+/* other person's photo goes to the left of their message */
+.message:not(.own) .messageImg {
+  order: -1;
+}
+
+/* level the photo with the bottom of the bubble */
+.messageText {
+  margin: 0;
+}
+
+/* line the time up under the bubble, not the photo */
+.message:not(.own) .messageBottom {
+  margin-left: 40px;
+}
+
+.message.own .messageBottom {
+  margin-right: 40px;
+}

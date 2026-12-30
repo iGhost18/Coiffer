@@ -109,7 +109,7 @@ router.post("/", authenticate, async (req, res) => {
         sendPushToOwner(receiver._id, receiverModel, {
           title: sender.username,
           body: "Sent you a message",
-          url: "/", // change to your chat page's path
+          url: "/messenger", // change to your chat page's path
         }).catch((err) => console.error("Message push failed:", err));
       }
     }

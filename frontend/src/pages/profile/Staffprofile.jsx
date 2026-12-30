@@ -14,6 +14,7 @@ import RatingWidget from "../../components/rating/RatingWidget";
 import RatingsList from "../../components/rating/RatingsList";
 import ShareProfileModal from "../../components/shareprofile/ShareProfileModal";
 import IosShareIcon from "@mui/icons-material/IosShare";
+import joinDate from "../../utils/joinDate";
 
 
 
@@ -55,6 +56,14 @@ export default function StaffProfile() {
   const [completedBookingId, setCompletedBookingId] = useState(null);
 
   const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (window.history.state?.idx > 0) {
+      navigate(-1); // came from somewhere inside the app
+    } else {
+      navigate("/", { replace: true }); // shared link or QR code: go to the feed
+    }
+  };
 
   useEffect(() => {
     const fetchStaff = async () => {
@@ -318,7 +327,7 @@ export default function StaffProfile() {
       <div className="StaffTopBar">
         <button
           className="StaffHeaderBtn"
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           aria-label="Go back"
         >
           <ChevronLeftIcon />
@@ -352,9 +361,12 @@ export default function StaffProfile() {
           </h2>
           <p>@{staffData?.username}</p>
 
-          <span className="Role">
-            {staffData.isAdmin ? "Admin" : staffData.roles?.length > 0 ? staffData.roles.join(" · ") : "Professional"}
-          </span>
+          {staffData.isAdmin
+            ? "Admin"
+            : staffData.roles?.length > 0
+            ? [...new Set(staffData.roles.map((r) => r.trim()))].join(" , ")
+            : "Professional"
+          }
         </div>
         {currentUser && currentUser._id !== id && (
           <div className="HeaderButtons">
@@ -404,7 +416,7 @@ export default function StaffProfile() {
           📍 {getLocationText(staffData?.location)}
         </p>
 
-        <p className="JoinDate" >📅 Joined: May 2026</p>
+        {staffData._id && <p className="JoinDate">📅 Joined: {joinDate(staffData)}</p>}
       </div>
 
       {/* ===== INFO CARDS ===== */}

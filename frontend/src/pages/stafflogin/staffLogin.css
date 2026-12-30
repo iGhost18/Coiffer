@@ -30,6 +30,23 @@
   z-index: -1;
 }
 
+.login-back-btn {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+}
+
 .StaffLogin form{
     display:flex;
     flex-direction:column;
@@ -107,6 +124,11 @@
   color: #d5d4d6;
   text-decoration: none;
   font-weight: 500;
+}
+
+.blue-link{
+  color: blue;
+  text-decoration: none;
 }
 
 /* FORGOT / RESET PASSWORD */

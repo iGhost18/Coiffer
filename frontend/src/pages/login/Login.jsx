@@ -55,9 +55,12 @@ export default function LoginReg() {
 
       console.log(res.data);
 
-      alert("Registration successful!");
+      setTab("signin"); // shows the loading spinner, or an error if login fails
 
-      setTab("signin");
+      await loginCall(
+        { identifier: user.email, password: user.password },
+        dispatch
+      );
     } catch (err) {
       const fieldErrors = err.response?.data?.errors;
 
@@ -122,8 +125,8 @@ export default function LoginReg() {
                 </div>
 
                 <p className="form-message-info">
-                  By continuing you agree to our <Link to="/terms">Terms</Link> and{" "}
-                  <Link to="/privacy">Privacy Policy</Link>.
+                  By continuing you agree to our <Link className="blue-link" to="/terms">Terms</Link> and{" "}
+                  <Link className="blue-link" to="/privacy">Privacy Policy</Link>.
                 </p>
 
                 {error && (
@@ -137,7 +140,7 @@ export default function LoginReg() {
                 </div>
 
                 <button className="primary-btn" type="submit" disabled={isFetching}>
-                  {isFetching ? <CircularProgress color="white" /> : "Sign in →"}
+                  {isFetching ? <CircularProgress color="white" /> : "Sign in"}
                 </button>
               </form>
             </div>
@@ -256,15 +259,17 @@ export default function LoginReg() {
                 {registerError && <p className="form-message error">{registerError}</p>}
 
                 <button className="primary-btn" type="submit">
-                  Create account →
+                  Create account 
                 </button>
               </form>
             </div>
           )}
 
           <div className="barber-link">
-            <span>Are you a Expert?</span>
-            <a href="/staffLogin">Expert Login →</a>
+            <Link to="/staffLogin">
+              <span>Are you an Expert?</span>
+              Expert Login
+            </Link>
           </div>
         </div>
       </main>

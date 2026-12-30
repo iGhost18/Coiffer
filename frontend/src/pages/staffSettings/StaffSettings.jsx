@@ -5,6 +5,7 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import api from "../../api"; 
 import socket from "../../socket";
 import { StaffAuthContext } from "../../components/context/StaffAuthContext";
+import MapPinPicker, { isMobile, isStationed, toggleWorkType} from "../../components/map/MapPinPicker";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DAY_SHORT = { Monday: "Mo", Tuesday: "Tu", Wednesday: "We", Thursday: "Th", Friday: "Fr", Saturday: "Sa", Sunday: "Su" };
@@ -28,6 +29,7 @@ export default function StaffSettings() {
     phone: "",
     desc: "",
     location: "",
+    shopLocation: null,
     specialties: "",
     roles: [],
     workDays: [],
@@ -143,9 +145,12 @@ export default function StaffSettings() {
               "",
           specialties: (s.specialties || []).join(", "),
           roles: s.roles || [],
-          workDays: s.workDays || [],
+          workDays: DAYS.filter((d) =>
+            (s.workDays || []).some((w) => w === d || w === DAY_SHORT[d])
+          ),
           schedule: s.schedule || {},
           workType: s.workType || "stationed",
+          shopLocation: s.shopLocation?.lat != null ? s.shopLocation : null,
           profilePicture: s.profilePicture || "",
           coverPicture: s.coverPicture?.length === 3 ? s.coverPicture : ["", "", ""],
           flutterwave: s.flutterwave || { subaccountId: null, subaccountStatus: "not_connected" },   // ← add this line
@@ -255,7 +260,7 @@ export default function StaffSettings() {
   // surprising (and would keep publishing GPS data with no visible
   // control on screen).
   useEffect(() => {
-    if (form.workType !== "mobile" && locationSharing) {
+    if (!isMobile(form.workType) && locationSharing) {
       setLocationSharing(false);
     }
   }, [form.workType]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -360,6 +365,7 @@ export default function StaffSettings() {
       const updated = [...form.coverPicture];
       updated[index] = res.data.url;
       update({ coverPicture: updated });
+      await api.put(`/api/staff/${id}`, { coverPicture: updated });
     } catch (err) {
       console.log(err);
       setError("Cover photo upload failed.");
@@ -373,6 +379,10 @@ export default function StaffSettings() {
     setSaving(true);
 
     try {
+      const serviceNames = homepageServices.map((s) => s.name);
+      const roles = [...new Set(form.roles)].filter(
+        (r) => serviceNames.length === 0 || serviceNames.includes(r)
+      );
       await api.put(`/api/staff/${id}`, {
         username: form.username,
         displayName: form.displayName,
@@ -386,6 +396,7 @@ export default function StaffSettings() {
         workDays: form.workDays,
         schedule: form.schedule,
         workType: form.workType,
+        shopLocation: form.shopLocation,
         profilePicture: form.profilePicture,
         coverPicture: form.coverPicture,
         userId: id,
@@ -393,10 +404,24 @@ export default function StaffSettings() {
       });
 
       setSaved(true);
+      update({ roles });
+      dispatch({
+        type: "UPDATE_STAFF",
+        payload: {
+          username: form.username,
+          displayName: form.displayName,
+          firstName: form.firstName,
+          lastName: form.lastName,
+          profilePicture: form.profilePicture,
+        },
+      });
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
-      console.log(err);
-      setError("Couldn't save changes. Try again.");
+      const data = err.response?.data;
+      setError(
+        data?.errors?.map((e) => `${e.field}: ${e.message}`).join(" ") ||
+          data?.message || "Couldn't save changes. Try again."
+      );
     } finally {
       setSaving(false);
     }
@@ -571,21 +596,21 @@ export default function StaffSettings() {
         <div className="ss-worktype-grid">
           <button
             type="button"
-            className={`ss-worktype-card ${form.workType === "mobile" ? "ss-worktype-card--on" : ""}`}
-            onClick={() => update({ workType: "mobile" })}
+            className={`ss-worktype-card ${isMobile(form.workType) ? "ss-worktype-card--on" : ""}`}
+            onClick={() => update({ workType: toggleWorkType(form.workType, "mobile") })}
           >
             🚗 Mobile
           </button>
           <button
             type="button"
-            className={`ss-worktype-card ${form.workType === "stationed" ? "ss-worktype-card--on" : ""}`}
-            onClick={() => update({ workType: "stationed" })}
+            className={`ss-worktype-card ${isStationed(form.workType) ? "ss-worktype-card--on" : ""}`}
+            onClick={() => update({ workType: toggleWorkType(form.workType, "stationed") })}
           >
             ✂ Stationed
           </button>
         </div>
 
-        {form.workType === "mobile" && (
+        {isMobile(form.workType) && (
           <div className="ss-location-toggle">
             <button
               type="button"
@@ -628,6 +653,16 @@ export default function StaffSettings() {
             displayed on your public staff profile.
           </span>
         </div>
+
+        {isStationed(form.workType) && (
+          <div className="ss-field">
+            <label>Exact map position</label>
+            <MapPinPicker
+              value={form.shopLocation}
+              onChange={(shopLocation) => update({ shopLocation })}
+            />
+          </div>
+        )}
 
         <div className="ss-field">
           <label>Specialties</label>
@@ -755,7 +790,7 @@ export default function StaffSettings() {
           );
         })}
       </div>
-
+      {error && <p className="ss-error">{error}</p>}
       <div className="ss-footer">
         <button className="ss-btn-save" onClick={handleSave} disabled={saving}>
           {saving ? "Saving..." : saved ? "✓ Saved" : "Save Changes"}

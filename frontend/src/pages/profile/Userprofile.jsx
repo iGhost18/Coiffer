@@ -11,6 +11,7 @@ import ChangePasswordModal from "../../components/changepassword/Changepasswordm
 import DeleteAccountModal from "../../components/deleteaccount/Deleteaccountmodal";
 import { AuthContext } from "../../components/context/AuthContext";
 import { StaffAuthContext } from "../../components/context/StaffAuthContext";
+import joinDate from "../../utils/joinDate";
 
 
 export default function Userprofile() {
@@ -528,7 +529,7 @@ export default function Userprofile() {
               </p>
             </div>
             <div className="JoinDate">
-              <h5>📅 Joined: May 2026</h5>
+              {user._id && <h5>📅 Joined: {joinDate(user)}</h5>}
             </div>
           </div>
         </div>

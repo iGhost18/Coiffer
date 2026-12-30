@@ -18,7 +18,8 @@ async function sendPushToOwner(ownerId, ownerModel, payload) {
             endpoint: sub.endpoint,
             keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
           },
-          JSON.stringify(payload)
+          JSON.stringify(payload),
+          { urgency: "high", TTL: 86400 }
         );
       } catch (err) {
         // 410/404 = subscription is dead (user revoked/uninstalled) — clean it up

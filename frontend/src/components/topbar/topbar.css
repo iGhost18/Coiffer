@@ -1,86 +1,41 @@
 :root {
-    --topbar-height: 120px;
+    --topbar-height: 100px;
 }
 
 .TopbarContainer {
     height: var(--topbar-height);
     width: 100%;
     background-color: black;
-
     display: flex;
     align-items: center;
-
+    justify-content: space-between;
     position: sticky;
     top: 0;
-    z-index: 1000;
-
+    z-index: 1100;
     box-sizing: border-box;
 }
 
-
-/* =========================
-   LEFT - LOGO
-========================= */
-
+/* LEFT - LOGO */
 .TopbarLeft {
     display: flex;
     align-items: center;
-    justify-content: center;
-
     margin-left: 50px;
-
     flex-shrink: 0;
 }
 
 .Logo {
-    width: 200px;
-    margin: 20px;
-
-    cursor: pointer;
-
+    width: 160px;
     max-width: 100%;
+    cursor: pointer;
 }
 
-
-/* =========================
-   CENTER - ICONS
-========================= */
-
-.TopbarCenter {
-    width: 100%;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    min-width: 0;
-}
-
-.TopbarCenterWrapper {
-    margin-left: 20%;
-    margin-top: 3%;
-
-    flex-shrink: 1;
-}
-
-.TopbarIcons {
-    display: flex;
-
-    gap: 100px;
-
-    /* Important */
-    white-space: nowrap;
-}
-
-
-/* =========================
-   RIGHT - PROFILE
-========================= */
+/* RIGHT - PROFILE AND MENU */
 .TopbarRightGroup {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
+    margin-left: auto;
     margin-right: 3.5%;
     position: relative;
 }
@@ -88,94 +43,23 @@
 .TopbarRight {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    flex-shrink: 0;
 }
 
 .TopbarImg {
     width: 38px;
     height: 38px;
-
-    min-width: 38px;
-    min-height: 38px;
-
-    flex-shrink: 0;
-
     margin: 10px;
-
+    flex-shrink: 0;
     border-radius: 50%;
     border: 2px solid white;
-
     object-fit: cover;
-
     cursor: pointer;
 }
 
-
-/* =========================
-   ICON ITEM
-========================= */
-
-.TopbarIconItem {
-    padding: 0 15px;
-
-    cursor: pointer;
-    position: relative;
-
-    color: white;
-
-    display: inline-flex;
-
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-}
-
-
-/* =========================
-   BADGE
-========================= */
-
-.TopbarIconBadge {
-    width: 16px;
-    height: 16px;
-
-    background-color: red;
-
-    border-radius: 50%;
-
-    color: white;
-
-    position: absolute;
-
-    top: 0;
-    right: 15px;
-
-    transform: translate(50%, -50%);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 10px;
-    line-height: 1;
-
-    box-sizing: border-box;
-}
-
-
-/* ==================================================
-   TABLET
-================================================== */
-
+/* TABLET */
 @media (max-width: 1000px) {
     :root {
-        --topbar-height: 100px;
-    }
-
-    .TopbarContainer {
-        height: 100px;
+        --topbar-height: 85px;
     }
 
     .TopbarLeft {
@@ -183,200 +67,145 @@
     }
 
     .Logo {
-        width: 160px;
-        margin: 15px;
-    }
-
-    .TopbarCenterWrapper {
-        margin-left: 10%;
-        margin-top: 2%;
-    }
-
-    .TopbarIcons {
-        gap: 70px;
-    }
-
-    .TopbarIconItem {
-        padding: 0 10px;
-    }
-
-    .TopbarRight {
-        margin-right: 2%;
+        width: 140px;
     }
 }
 
-
-/* ==================================================
-   SMALL TABLET
-================================================== */
-
-@media (max-width: 768px) {
-    :root {
-        --topbar-height: 85px;
-    }
-
-    .TopbarContainer {
-        height: 85px;
-    }
-
-    .TopbarLeft {
-        margin-left: 20px;
-    }
-
-    .Logo {
-        width: 130px;
-        margin: 10px;
-    }
-
-    .TopbarCenterWrapper {
-        margin-left: 5%;
-        margin-top: 1%;
-    }
-
-    .TopbarIcons {
-        gap: 35px;
-    }
-
-    .TopbarIconItem {
-        padding: 0 7px;
-    }
-
-    .TopbarRight {
-        margin-right: 10px;
-    }
-
-    .TopbarImg {
-        width: 36px;
-        height: 36px;
-
-        min-width: 36px;
-        min-height: 36px;
-
-        margin: 7px;
-    }
-}
-
-
-/* ==================================================
-   MOBILE
-================================================== */
-
+/* MOBILE */
 @media (max-width: 600px) {
     :root {
-        --topbar-height: 70px;
-    }
-
-    .TopbarContainer {
-        height: 70px;
+        --topbar-height: 60px;
     }
 
     .TopbarLeft {
-        margin-left: 10px;
+        margin-left: 12px;
     }
 
     .Logo {
         width: 100px;
-        margin: 5px;
-    }
-
-    .TopbarCenter {
-        justify-content: center;   /* new: centers the icon group */
-    }
-
-
-    .TopbarCenterWrapper {
-        margin: 0;
-        position: absolute;
-        bottom: 8px;
-    }
-
-    .TopbarIcons {
-        gap: 30px;
-    }
-
-    .TopbarIconItem {
-        padding: 8px 3px;
-    }
-
-    .TopbarIconItem svg {
-        font-size: 18px;
-    }
-
-    .TopbarRight {
-        margin-right: 5px;
     }
 
     .TopbarImg {
         width: 34px;
         height: 34px;
-
-        min-width: 34px;
-        min-height: 34px;
-
         margin: 5px;
-    }
-
-    .TopbarIconBadge {
-        width: 14px;
-        height: 14px;
-
-        right: 0;
-
-        font-size: 9px;
     }
 }
 
+/* BOTTOM GLASS NAV */
+.BottomNav {
+    position: fixed;
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 1000;
 
-/* ==================================================
-   VERY SMALL PHONES
-================================================== */
+    display: flex;
+    width: calc(100% - 24px);
+    max-width: 680px;
+    box-sizing: border-box;
+    padding: 6px;
 
-@media (max-width: 400px) {
-    :root {
-        --topbar-height: 65px;
-    }
+    /* the glass */
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 999px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
 
-    .TopbarContainer {
-        height: 65px;
-    }
+.BottomNavItem {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 7px 0;
+    border-radius: 999px;
+    color: #222;
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s, color 0.2s, transform 0.1s;
+}
 
-    .TopbarLeft {
-        margin-left: 5px;
-    }
+/* current page */
+.BottomNavItem.active {
+    color: #c00000;
+    background: rgba(192, 0, 0, 0.12);
+}
 
-    .Logo {
-        width: 80px;
-        margin: 3px;
-    }
+.BottomNavItem:active {
+    transform: scale(0.94);
+}
 
-    .TopbarIcons {
-        gap: 15px;
-    }
+.BottomNavItem:focus-visible {
+    outline: 2px solid #c00000;
+}
 
-    .TopbarIconItem {
-        padding: 0 2px;
-    }
+.BottomNavIcon {
+    position: relative;
+    display: flex;
+}
 
-    .TopbarIconItem svg {
-        font-size: 18px;
-    }
+.BottomNavBadge {
+    position: absolute;
+    top: -5px;
+    left: 14px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: #e0002a;
+    color: #fff;
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+}
 
-    .TopbarImg {
-        width: 31px;
-        height: 31px;
+/* lets you scroll past the bar so it never hides the last post */
+body {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+}
 
-        min-width: 31px;
-        min-height: 31px;
+/* FLUID SIZING: scales smoothly from small phones to desktop */
+:root,
+.TopbarContainer { --topbar-height: clamp(60px, 10vw, 100px); }
 
-        margin: 3px;
-    }
+.TopbarLeft { margin-left: clamp(8px, 4vw, 50px); }
+.Logo { width: clamp(90px, 18vw, 160px); }
+.TopbarRightGroup { margin-right: clamp(6px, 3vw, 40px); gap: clamp(2px, 1vw, 10px); }
 
-    .TopbarIconBadge {
-        width: 13px;
-        height: 13px;
+.BottomNav {
+    width: min(calc(100% - 16px), 640px);
+    padding: clamp(4px, 1vw, 8px);
+}
+.BottomNavItem {
+    min-width: 0;
+    font-size: clamp(10px, 2.6vw, 13px);
+}
+.BottomNavIcon svg { font-size: clamp(20px, 5.5vw, 28px); }
 
-        right: 0;
+/* very small phones: icons only */
+@media (max-width: 340px) {
+    .BottomNavItem > span:last-child { display: none; }
+    .BottomNavItem { padding: 10px 0; }
+}
 
-        font-size: 8px;
-    }
+/* LOGO SIZE */
+.Logo {
+    width: auto;
+    height: calc(var(--topbar-height) * 0.55);
+}
+
+/* HIDE BOTTOM BAR ON SCROLL */
+.BottomNav {
+    transition: transform 0.25s ease;
+}
+
+.BottomNav--hidden:not(:focus-within) {
+    transform: translate(-50%, calc(100% + 40px));
 }

@@ -185,9 +185,14 @@ const staffRegisterSchema = z.object({
       .optional(),
 
     workType: z
-      .enum(["mobile", "stationed"])
+      .enum(["mobile", "stationed", "both"])
       .default("stationed"),
 
+    shopLocation: z.object({
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
+    }).nullable().optional(),
+    
     location: z.object({
       address: z
         .string()

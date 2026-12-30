@@ -37,7 +37,7 @@ router.get("/unread/general/:userId", authenticate, async (req, res) => {
       receiverId: req.params.userId,
       isRead: false,
       type: {
-        $in: ["follow", "like", "comment", "booking", "appointment", "payment", "service", "order", "post", "message","delivery"]
+        $in: ["follow", "like", "comment", "booking", "bookingConfirmed", "appointment", "payment", "service", "order", "post", "message", "delivery", "groomer", "client", "schedule", "invite", "dispute"]
       }
     });
 

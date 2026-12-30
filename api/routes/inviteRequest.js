@@ -5,6 +5,7 @@ const rateLimit = require("../middleware/rateLimit");
 const sendEmail = require("../utils/sendEmail");
 const { authenticate, requireAdmin } = require("../middleware/auth");
 const { inviteRequestEmail, inviteTokenEmail } = require("../utils/emailTemplates");
+const { notifyAdmins } = require("../utils/notify");
 
 
 const limiter = rateLimit({
@@ -53,6 +54,10 @@ router.post("/", limiter, async (req, res) => {
       html,
       text,
     });
+    await notifyAdmins({
+      type: "invite", text: `Invite request from ${name || email} (${service}).`,
+      link: "/", // change to your admin invites page
+    }).catch((err) => console.error("Invite alert failed:", err));
 
     return res.status(200).json({ success: true });
   } catch (err) {

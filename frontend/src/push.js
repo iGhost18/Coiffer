@@ -11,13 +11,15 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
-export async function subscribeToPush() {
+export async function subscribeToPush({ ask = false } = {}) {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
     console.warn("Push notifications not supported in this browser.");
     return false;
   }
 
-  const permission = await Notification.requestPermission();
+  let permission = Notification.permission;
+  if (permission === "default" && ask) permission = await Notification.requestPermission();
+  
   if (permission !== "granted") {
     return false;
   }

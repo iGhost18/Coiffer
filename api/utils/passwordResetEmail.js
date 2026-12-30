@@ -137,7 +137,7 @@ function passwordResetEmail({
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
           <tr>
             <td align="center" style="padding:20px 12px 0 12px;font-family:${font};font-size:12px;line-height:1.6;color:#999999;">
-              &copy; ${year} Ghosthebarber. All rights reserved.<br />
+              &copy; ${year} Coiffer. All rights reserved.<br />
               This is an automated message, please don't reply.
             </td>
           </tr>

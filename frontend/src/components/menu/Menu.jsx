@@ -20,6 +20,7 @@ import socket from '../../socket';
 
 import { AuthContext } from "../context/AuthContext";
 import { StaffAuthContext } from "../context/StaffAuthContext";
+import { unsubscribeFromPush } from "../../push";
 
 export default function Menu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -68,6 +69,12 @@ export default function Menu() {
   const handleSignOut = async () => {
     // Keep a copy until the server has received the logout request.
     const refreshToken = localStorage.getItem("coifferRefreshToken");
+
+    try {
+      await unsubscribeFromPush();
+    } catch (err) {
+      console.error("Push unsubscribe failed:", err);
+    }
 
     try {
       await api.post("/api/auth/logout", { refreshToken });

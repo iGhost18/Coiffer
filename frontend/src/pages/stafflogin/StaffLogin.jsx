@@ -4,6 +4,7 @@ import api from "../../api";
 import { Link, useNavigate } from "react-router-dom";
 import { StaffAuthContext } from "../../components/context/StaffAuthContext";
 import CircularProgress from "@mui/material/CircularProgress";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 
 
 
@@ -40,6 +41,14 @@ export default function StaffLogin() {
 
   const navigate = useNavigate();
   const { dispatch } = useContext(StaffAuthContext);
+
+  const handleBack = () => {
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate("/login");
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -83,6 +92,10 @@ export default function StaffLogin() {
       </video>
       <div className="overlay"></div>
 
+      <button type="button" className="login-back-btn" onClick={handleBack} aria-label="Go back">
+        <ChevronLeftIcon />
+      </button>
+
       <h2>Expert Login</h2>
 
       <form onSubmit={handleSubmit}>
@@ -106,8 +119,8 @@ export default function StaffLogin() {
           required
         />
         <p className="form-message-info">
-          By continuing you agree to our <Link to="/terms">Terms</Link> and{" "}
-          <Link to="/privacy">Privacy Policy</Link>.
+          By continuing you agree to our <Link className="blue-link" to="/terms">Terms</Link> and{" "}
+          <Link className="blue-link" to="/privacy">Privacy Policy</Link>.
         </p>
         {error && (
           <p className="form-message error" role="alert">
@@ -116,7 +129,7 @@ export default function StaffLogin() {
         )}
 
         <div className="forgot-link">
-          <a href="/staff/forgot-password">Forgot password?</a>
+          <Link to="/staff/forgot-password">Forgot password?</Link>
         </div>
 
         <button type="submit" className="primary-btn" disabled={isSubmitting}>
@@ -128,7 +141,10 @@ export default function StaffLogin() {
         </button>
 
         <div className="barber-link">
-          <span>New Expert?</span> <a href="/invite">Register with invite →</a>
+          <Link to="/invite">
+            <span>New Expert?</span>
+            Register with invite →
+          </Link>
         </div>
       </form>
     </div>

@@ -11,6 +11,7 @@ const { sendNotification } = require("../socket/index");
 const geocodeAddress = require("../utils/geocode");
 const validate = require("../middleware/validate");
 const { updateStaffProfileSchema } = require("../validation/profileSchemas");
+const { notify } = require("../utils/notify");
 
 require("dotenv").config();
 
@@ -21,7 +22,7 @@ require("dotenv").config();
 const PUBLIC_STAFF_FIELDS =
     "username firstName lastName displayName profilePicture coverPicture desc " +
     "roles experience workType specialties workDays schedule followers followings " +
-    "location createdAt gallery featured " +
+    "location shopLocation createdAt gallery featured " +
     "rating ratingCount";
     
 router.get("/", async (req, res) => {
@@ -56,19 +57,25 @@ router.get("/", async (req, res) => {
 router.get("/map", async (req, res) => {
     try {
         const staff = await Staff.find().select(
-            "firstName lastName displayName username profilePicture roles workType location"
+            "firstName lastName displayName username profilePicture roles workType location shopLocation"
         );
 
-        const data = staff.map((s) => ({
-            _id: s._id,
-            name: s.displayName || `${s.firstName} ${s.lastName}`.trim() || s.username,
-            username: s.username,
-            role: s.roles?.length > 0 ? s.roles.join(" · ") : "Professional",
-            photoUrl: s.profilePicture,
-            lat: s.location?.coordinates?.lat,
-            lng: s.location?.coordinates?.lng,
-            workType: s.workType,
-        }));
+        const data = staff.map((s) => {
+            // Stationed and "both" show at the shop pin; mobile shows at live location
+            const hasPin = s.shopLocation?.lat != null && s.shopLocation?.lng != null;
+            const point = s.workType !== "mobile" && hasPin ? s.shopLocation : s.location?.coordinates;
+
+            return {
+                _id: s._id,
+                name: s.displayName || `${s.firstName} ${s.lastName}`.trim() || s.username,
+                username: s.username,
+                role: s.roles?.length > 0 ? s.roles.join(" · ") : "Professional",
+                photoUrl: s.profilePicture,
+                lat: point?.lat,
+                lng: point?.lng,
+                workType: s.workType,
+            };
+        });
 
         res.json(data);
     } catch (err) {
@@ -187,6 +194,13 @@ router.get("/:id", async (req, res) => {
 // ─────────────────────────────────────────
 //  STAFF — UPDATE
 // ─────────────────────────────────────────
+
+const hoursKey = (s) => JSON.stringify([
+    ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        .map((d) => s?.schedule?.[d] ? [s.schedule[d].startTime, s.schedule[d].endTime] : null),
+    (s?.workDays || []).map((d) => d.slice(0, 2)).sort(),
+]);
+
 router.put("/:id", authenticate, validate(updateStaffProfileSchema), async (req, res) => {
     try {
         let isAdmin = false;
@@ -206,7 +220,7 @@ router.put("/:id", authenticate, validate(updateStaffProfileSchema), async (req,
             body.password = await bcrypt.hash(body.password, salt);
         }
 
-        if (body.location?.address) {
+            if (body.location?.address && body.workType === "stationed") {
             const coordinates = await geocodeAddress(body.location.address);
 
             if (coordinates) {
@@ -221,11 +235,22 @@ router.put("/:id", authenticate, validate(updateStaffProfileSchema), async (req,
             "username", "displayName", "firstName", "lastName", "phone", "desc", "roles",
             "experience", "workType", "location", "specialties", "workDays",
             "profilePicture", "coverPicture", "services", "schedule",
-            "gallery", "featured"
+            "gallery", "featured", "shopLocation"
         ];
         const updates = Object.fromEntries(
             Object.entries(body).filter(([key]) => allowedFields.includes(key))
         );
+
+        if (!updates.shopLocation) delete updates.shopLocation;
+
+        if (updates.location) {
+            for (const [key, value] of Object.entries(updates.location)) {
+                updates[`location.${key}`] = value;
+            }
+            delete updates.location;
+        }
+
+        const before = await Staff.findById(req.params.id).select("schedule workDays").lean();
 
         const staff = await Staff.findByIdAndUpdate(
             req.params.id,
@@ -235,6 +260,17 @@ router.put("/:id", authenticate, validate(updateStaffProfileSchema), async (req,
 
         if (!staff) {
             return res.status(404).json("Staff not found");
+        }
+
+        if (before && hoursKey(before) !== hoursKey(staff.toObject())) {
+            const fans = await User.find({ groomers: staff._id }).select("_id").lean();
+            const ids = new Set([...staff.clients, ...fans.map((u) => u._id)].map(String));
+            await Promise.all([...ids].map((receiverId) => notify({
+                senderId: staff._id, senderModel: "Staff",
+                receiverId, receiverModel: "User",
+                type: "schedule", text: `${staff.username} updated their working schedule.`,
+                link: `/staffprofile/${staff._id}`,
+            })));
         }
 
         res.status(200).json("Account has been updated.");
@@ -344,19 +380,12 @@ router.put("/:staffId/follow", authenticate, async (req, res) => {
         await staff.updateOne({ $push: { followers: req.auth.id } });
         await followerDoc.updateOne({ $push: { followings: staffId } });
 
-        const notification = await Notification.create({
-            senderId: followerDoc._id,
-            senderModel: followerModel,
-            receiverId: staff._id,
-            receiverModel: "Staff",
-            type: "follow",
-            text: `${followerDoc.username} started following you.`
+        await notify({
+            senderId: followerDoc._id, senderModel: followerModel,
+            receiverId: staff._id, receiverModel: "Staff",
+            type: "follow", text: `${followerDoc.username} started following you.`,
+            link: followerModel === "Staff" ? `/staffprofile/${followerDoc._id}` : `/userprofile/${followerDoc.username}`,
         });
-
-        const populatedNotification = await Notification.findById(notification._id)
-            .populate("senderId", "username profilePicture");
-
-        sendNotification(staff._id.toString(), populatedNotification);
 
         res.status(200).json("Followed.");
     } catch (err) {
@@ -468,6 +497,12 @@ router.put("/:id/addClient", authenticate, async (req, res) => {
         if (!staff.clients.includes(user._id)) {
             staff.clients.push(user._id);
             await staff.save();
+            await notify({
+                senderId: staff._id, senderModel: "Staff",
+                receiverId: user._id, receiverModel: "User",
+                type: "client", text: `${staff.username} added you as a client.`,
+                link: `/staffprofile/${staff._id}`,
+            });
         }
 
         res.status(200).json("Client added");
@@ -540,19 +575,12 @@ router.put("/:id/addGroomer", authenticate, async (req, res) => {
         // Only notify on the first add — otherwise a customer can spam a
         // staff member's notifications by calling this repeatedly.
         if (!alreadyAdded) {
-            const notification = await Notification.create({
-                senderId: user._id,
-                senderModel: "User",
-                receiverId: staff._id,
-                receiverModel: "Staff",
-                type: "groomer",
-                text: `${user.username} added you as a groomer.`,
+            await notify({
+                senderId: user._id, senderModel: "User",
+                receiverId: staff._id, receiverModel: "Staff",
+                type: "groomer", text: `${user.username} added you as a groomer.`,
+                link: `/userprofile/${user.username}`,
             });
-
-            const populatedNotification = await Notification.findById(notification._id)
-                .populate("senderId", "username profilePicture");
-
-            sendNotification(staff._id.toString(), populatedNotification);
         }
 
         res.status(200).json("Groomer added");

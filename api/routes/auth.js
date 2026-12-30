@@ -107,6 +107,7 @@ router.post(
         roles,
         experience,
         workType,
+        shopLocation,
         location,
         specialties,
         workDays,
@@ -211,6 +212,7 @@ router.post(
         experience,
 
         workType,
+        shopLocation: shopLocation || undefined,
 
         location: {
           address: location.address || "",

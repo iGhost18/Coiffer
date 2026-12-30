@@ -1,7 +1,10 @@
 import "./staffregister.css";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { StaffAuthContext } from "../../components/context/StaffAuthContext";
 import api from "../../api";
+import MapPinPicker, { isMobile, isStationed, toggleWorkType, workTypeLabel } from "../../components/map/MapPinPicker";
 
 const DAYS = [
   { short: "Mo", full: "Monday" },
@@ -49,6 +52,7 @@ function StaffReg() {
   const [step, setStep] = useState(1);
   const { token } = useParams();
   const navigate = useNavigate();
+  const { dispatch } = useContext(StaffAuthContext);
   const [loading, setLoading] = useState(true);
   const [valid, setValid] = useState(false);
   const [error, setError] = useState("");
@@ -67,6 +71,7 @@ function StaffReg() {
     experience: "",
     workType: "",
     location: "",
+    shopLocation: null,
     specialties: "",
     workDays: DAYS.map((d) => d.short),
     profilePicture: "",
@@ -130,6 +135,7 @@ function StaffReg() {
       setUploadingPhoto(false);
     }
   };
+
 
   const verifyInvite = useCallback(async () => {
     try {
@@ -244,15 +250,29 @@ function StaffReg() {
         roles: form.roles,
         experience: form.experience ? Number(form.experience) : undefined,
         workType: form.workType,
+        shopLocation: isStationed(form.workType) ? form.shopLocation : null,
         location: locationPayload,
         specialties: specialtiesList(),
         workDays: fullWorkDays,
         profilePicture: form.profilePicture,
       });
 
-      setStep(5);
-      alert("Registration successful.");
-      navigate("/staffLogin");
+      try {
+        const res = await api.post("/api/auth/staff/login", {
+          identifier: form.email,
+          password: form.password,
+        });
+
+        localStorage.setItem("coifferRefreshToken", res.data.refreshToken);
+        dispatch({
+          type: "LOGIN_SUCCESS",
+          payload: { ...res.data.staff, accessToken: res.data.accessToken },
+        });
+        navigate("/", { replace: true });
+      } catch {
+        // account was created, only the automatic login failed
+        navigate("/staffLogin", { replace: true });
+      }
     } catch (err) {
       const fieldErrors = err.response?.data?.errors;
 
@@ -291,7 +311,7 @@ function StaffReg() {
       {/* ── Top bar ── */}
       <div className="sr-topbar">
         <div className="sr-logo">
-          <img src="/assets/GhostLogo.png" alt="" className="Logo" />
+          <img src="/assets/coiffer-logo-white.png" alt="" className="Logo" />
         </div>
         <div className="sr-badge">✂ Expert Portal</div>
       </div>
@@ -335,7 +355,7 @@ function StaffReg() {
             <div className="sr-step-content">
               <div className="sr-step-head">
                 <h2>Create your account</h2>
-                <p>Your login credentials for the Ghosthebarber Expert profile</p>
+                <p>Your login credentials for the Coiffer Expert profile</p>
               </div>
 
               <div className="sr-section">
@@ -562,16 +582,16 @@ function StaffReg() {
                 </div>
               </div>
 
-              {/* ── Mobile or Stationed ── */}
+                {/* ── Mobile or Stationed ── */}
               <div className="sr-section">
                 <p className="sr-section-label">Work Type</p>
-                <p className="sr-worktype-hint">Are you a mobile barber or do you work from a fixed location?</p>
+                <p className="sr-worktype-hint">Pick one, or both if you do both.</p>
 
                 <div className="sr-worktype-grid">
                   <button
                     type="button"
-                    className={`sr-worktype-card ${form.workType === "mobile" ? "sr-worktype-card--on" : ""}`}
-                    onClick={() => update({ workType: "mobile" })}
+                    className={`sr-worktype-card ${isMobile(form.workType) ? "sr-worktype-card--on" : ""}`}
+                    onClick={() => update({ workType: toggleWorkType(form.workType, "mobile") })}
                   >
                     <span className="sr-worktype-icon">🚗</span>
                     <span className="sr-worktype-name">Mobile</span>
@@ -580,8 +600,8 @@ function StaffReg() {
 
                   <button
                     type="button"
-                    className={`sr-worktype-card ${form.workType === "stationed" ? "sr-worktype-card--on" : ""}`}
-                    onClick={() => update({ workType: "stationed" })}
+                    className={`sr-worktype-card ${isStationed(form.workType) ? "sr-worktype-card--on" : ""}`}
+                    onClick={() => update({ workType: toggleWorkType(form.workType, "stationed") })}
                   >
                     <span className="sr-worktype-icon">✂</span>
                     <span className="sr-worktype-name">Stationed</span>
@@ -589,13 +609,14 @@ function StaffReg() {
                   </button>
                 </div>
 
-                {form.workType === "mobile" && (
+                {form.workType && (
                   <div className="sr-field sr-worktype-extra">
-                    <label htmlFor="location">Service Area / Coverage</label>
+                    <label htmlFor="location">
+                      {isStationed(form.workType) ? "Shop / Salon Address" : "Service Area / Coverage"}
+                    </label>
                     <input
                       id="location"
                       type="text"
-                      placeholder="e.g. Lekki, VI, Ikoyi — or 15km radius"
                       value={form.location}
                       onChange={(e) => update({ location: e.target.value })}
                       maxLength={200}
@@ -603,20 +624,17 @@ function StaffReg() {
                   </div>
                 )}
 
-                {form.workType === "stationed" && (
-                  <div className="sr-field sr-worktype-extra">
-                    <label htmlFor="location">Shop / Salon Address</label>
-                    <input
-                      id="location"
-                      type="text"
-                      placeholder="e.g. 14 Bode Thomas St, Surulere, Lagos"
-                      value={form.location}
-                      onChange={(e) => update({ location: e.target.value })}
-                      maxLength={200}
+                {isStationed(form.workType) && (
+                  <div className="sr-field">
+                    <label>Pin your shop on the map</label>
+                    <MapPinPicker
+                      value={form.shopLocation}
+                      onChange={(shopLocation) => update({ shopLocation })}
                     />
                   </div>
                 )}
               </div>
+              
 
               {/* ── Specialties ── */}
               <div className="sr-section">
@@ -744,13 +762,10 @@ function StaffReg() {
                   </div>
                   <div className="sr-review-row">
                     <span className="sr-review-label">Work Type</span>
-                    <span className="sr-review-value">
-                      {form.workType === "mobile"
-                        ? "Mobile barber"
-                        : form.workType === "stationed"
-                        ? "Stationed"
-                        : "—"}
+
+                    <span className="sr-review-value">           {workTypeLabel(form.workType)}
                     </span>
+
                   </div>
                   <div className="sr-review-row">
                     <span className="sr-review-label">Location</span>
@@ -807,18 +822,18 @@ function StaffReg() {
               <div className="sr-success-icon">✂</div>
               <h2 className="sr-success-title">You're all set, {form.firstName || "there"}!</h2>
               <p className="sr-success-sub">
-                Your Expert profile is live on Ghosthebarber. Clients can now discover and book
+                Your Expert profile is live on Coiffer. Clients can now discover and book
                 appointments with you.
               </p>
               {form.username && (
                 <div className="sr-success-handle">
-                  Your booking link: <span>ghosthebarber.com/@{form.username}</span>
+                  Your booking link: <span>getcoiffer.com/@{form.username}</span>
                 </div>
               )}
               <div className="sr-success-summary">
                 <div className="sr-summary-item">
                   <span>{form.workType === "mobile" ? "🚗" : "✂"}</span>
-                  <span>{form.workType === "mobile" ? "Mobile barber" : "Stationed barber"}</span>
+                  <span>{workTypeLabel(form.workType)}</span>
                 </div>
                 {form.specialties.trim() && (
                   <div className="sr-summary-item">

@@ -27,6 +27,17 @@ const StorySchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    // When each viewer first watched the story
+    viewLog: {
+      type: [
+        {
+          _id: false,
+          viewerId: String,
+          viewedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
     // TTL field — see the index below. A story simply ceases to exist in
     // the DB 24h after creation; no cron job or cleanup script needed.
     expiresAt: {

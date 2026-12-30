@@ -109,6 +109,10 @@ const StaffSchema = new mongoose.Schema({
         },
 
     },
+    shopLocation: {
+      lat: { type: Number, default: null, min: -90, max: 90 },
+      lng: { type: Number, default: null, min: -180, max: 180 },
+    },
     gender:{
         type:String,
         enum:["male", "female", "other"]

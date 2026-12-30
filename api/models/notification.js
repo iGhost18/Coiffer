@@ -4,13 +4,13 @@ const NotificationSchema = new mongoose.Schema(
 {
     senderId:{
         type:mongoose.Schema.Types.ObjectId,
-        required:true,
+        required:false,
         refPath:"senderModel"
     },
 
     senderModel:{
         type:String,
-        required:true,
+        required:false,
         enum:["User","Staff"]
     },
 
@@ -38,9 +38,27 @@ const NotificationSchema = new mongoose.Schema(
             "booking",
             "payment",
             "service",
+            "schedule",
             "groomer",
             "bookingConfirmed",
-            "delivery"
+            "delivery",
+            "order",
+            "orderConfirmed",
+            "orderDelivered",
+            "orderCancelled",
+            "orderRefunded",
+            "orderCompleted",
+            "orderShipped",
+            "orderProcessing",
+            "orderFailed",
+            "orderPending",
+            "orderReturned",
+            "client",
+            "invite",
+            "dispute",
+            "refund",
+            "review",
+            "payout",
         ],
         default:"message",
         required:true

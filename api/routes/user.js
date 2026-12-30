@@ -10,6 +10,7 @@ const validate = require("../middleware/validate");
 const { updateUserProfileSchema } = require("../validation/profileSchemas");
 const { sendNotification } = require("../socket/index");
 const { normalizePhone } = require("../utils/identifier");
+const { notify } = require("../utils/notify");
 
 const escapeRegex = (value) =>
   String(value ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -265,6 +266,12 @@ router.put("/:id/follow", authenticate, async (req, res) => {
             if (!user.followers.includes(req.auth.id)) {
                 await user.updateOne({ $push: { followers: req.auth.id } });
                 await currentUser.updateOne({ $push: { followings: req.params.id } });
+                await notify({
+                    senderId: currentUser._id, senderModel: "User",
+                    receiverId: user._id, receiverModel: "User",
+                    type: "follow", text: `${currentUser.username} started following you.`,
+                    link: `/userprofile/${currentUser.username}`,
+                });
                 res.status(200).json("user has been followed");
             } else {
                 res.status(403).json("you already follow this user");
@@ -355,19 +362,11 @@ router.put("/:id/like", authenticate, async (req, res) => {
 
         await user.updateOne({ $push: { likes: req.body.likerId } });
 
-        const notification = await Notification.create({
-            senderId: liker._id,
-            senderModel: likerIsStaff ? "Staff" : "User",
-            receiverId: user._id,
-            receiverModel: "User",
-            type: "like",
-            text: `${liker.username} liked your profile.`,
+        await notify({
+            senderId: liker._id, senderModel: likerIsStaff ? "Staff" : "User",
+            receiverId: user._id, receiverModel: "User",
+            type: "like", text: `${liker.username} liked your profile.`,
         });
-
-        const populatedNotification = await Notification.findById(notification._id)
-            .populate("senderId", "username profilePicture");
-
-        sendNotification(user._id.toString(), populatedNotification);
 
         res.status(200).json("Profile liked.");
     } catch (err) {

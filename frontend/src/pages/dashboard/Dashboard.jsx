@@ -711,7 +711,7 @@ export default function DispatchAdmin() {
         <div className="brand">
           <Link to="/">
             <div className="name">
-              <img src="/assets/GhostLogo.png" alt="" />
+              <img src="/assets/coiffer-logo-white.png" alt="" />
             </div>
           </Link>
           <div>

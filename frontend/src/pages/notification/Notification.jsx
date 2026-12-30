@@ -14,6 +14,7 @@ import "./notification.css";
 import { AuthContext } from "../../components/context/AuthContext";
 import { StaffAuthContext } from "../../components/context/StaffAuthContext";
 import { Link } from "react-router-dom";
+import { subscribeToPush } from "../../push";
 
 const PF = "/assets/";
 
@@ -23,7 +24,8 @@ function NotificationItem({
   navigate,
   handleRead,
   formatTime,
-}) {
+}) 
+{
 
   const profileLink = item.senderId
   ? item.senderModel === "Staff"
@@ -88,6 +90,17 @@ export default function Notification() {
     useState([]);
 
   const [loading, setLoading] = useState(true);
+    // window.Notification, because this component is also named Notification
+  const [permission, setPermission] = useState(window.Notification?.permission);
+
+  const enablePush = async () => {
+    try {
+      await subscribeToPush({ ask: true });
+    } catch (err) {
+      console.error(err);
+    }
+    setPermission(window.Notification?.permission);
+  };
 
 
   // ==========================
@@ -271,6 +284,9 @@ export default function Notification() {
           )}
         </div>
       </header>
+      {permission === "default" && (
+        <button className="mark-read-button" onClick={enablePush}>Turn on notifications</button>
+      )}
 
       {/* List */}
 

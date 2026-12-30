@@ -17,6 +17,7 @@ const { disputeAlertEmail } = require("../utils/emailTemplates");
 const { sendMessage, sendNotification } = require("../socket/index");
 
 
+
 function getRole(req, booking) {
   if (req.auth.type === "User" && String(booking.customerId) === String(req.auth.id)) return "customer";
   if (req.auth.type === "Staff" && String(booking.staffId) === String(req.auth.id)) return "staff";
@@ -153,18 +154,20 @@ router.post("/:id/confirm-complete", authenticate, async (req, res) => {
     }
 
     if (!(updated.customerConfirmedAt && updated.staffConfirmedAt)) {
+      sendPushToOwner(
+        role === "customer" ? updated.staffId : updated.customerId,
+        role === "customer" ? "Staff" : "User",
+        { title: "Please confirm", body: "Confirm that your appointment was completed.", url: "/schedule" }
+      ).catch((err) => console.error("Confirm push failed:", err));
+      
       return res.status(200).json({
         success: true,
         booking: updated,
         message: `Confirmed. Waiting on the ${role === "customer" ? "staff member" : "customer"}.`,
       });
+      
     }
 
-    sendPushToOwner(
-      role === "customer" ? updated.staffId : updated.customerId,
-      role === "customer" ? "Staff" : "User",
-      { title: "Please confirm", body: "Confirm that your appointment was completed.", url: "/schedule" }
-    ).catch((err) => console.error("Confirm push failed:", err));
 
     try {
       const released = await releaseBookingPayout(updated);

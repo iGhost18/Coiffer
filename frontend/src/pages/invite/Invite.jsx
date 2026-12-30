@@ -1,6 +1,7 @@
 import "./invite.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import api from "../../api";
 
 export default function Invite() {
@@ -55,6 +56,15 @@ export default function Invite() {
     navigate(`/staffregister/${extracted}`);
   };
 
+  const handleBack = () => {
+    // go back if there's a previous page in the app, otherwise go to the feed
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate("/stafflogin");
+    }
+  };
+
   useEffect(() => {
     api
       .get("/api/homepage-services")
@@ -67,8 +77,12 @@ export default function Invite() {
 
   return (
     <div className="InviteLanding">
+      <button type="button" className="invite-back-btn" onClick={handleBack}>
+         <ChevronLeftIcon />
+      </button>
       {/* ── Step 1: request ── */}
       <div className="invite-card">
+        
         <h2>Request an invite</h2>
 
         {sent ? (

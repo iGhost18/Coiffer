@@ -98,7 +98,8 @@ router.get("/feed", authenticate, async (req, res) => {
         caption: story.caption,
         createdAt: story.createdAt,
         viewed: story.viewers.map(String).includes(req.auth.id),
-        viewerCount: story.viewers.length,
+        // the author's own view doesn't count
+        viewerCount: story.viewers.filter((id) => String(id) !== key).length,
       });
     }
 
@@ -134,10 +135,52 @@ router.put("/:id/view", authenticate, async (req, res) => {
     if (!story) return res.status(404).json({ message: "Story not found or expired." });
 
     await story.updateOne({ $addToSet: { viewers: req.auth.id } });
+
+    // Save the time of the first view only
+    if (String(story.authorId) !== req.auth.id) {
+      await Story.updateOne(
+        { _id: story._id, "viewLog.viewerId": { $ne: req.auth.id } },
+        { $push: { viewLog: { viewerId: req.auth.id } } }
+      );
+    }
+
     res.status(200).json({ success: true });
   } catch (err) {
     console.error("PUT /story/:id/view failed:", err);
     res.status(500).json({ message: "Failed to mark story as viewed." });
+  }
+});
+
+// Who viewed your story, newest first. Only the author can see this.
+router.get("/:id/viewers", authenticate, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: "Invalid story id." });
+    }
+
+    const story = await Story.findById(req.params.id);
+    if (!story) return res.status(404).json({ message: "Story not found or expired." });
+
+    if (String(story.authorId) !== req.auth.id) {
+      return res.status(403).json({ message: "You can only see your own story viewers." });
+    }
+
+    const ids = story.viewers.filter((id) => id !== req.auth.id);
+    const [users, staff] = await Promise.all([
+      User.find({ _id: { $in: ids } }).select("username profilePicture").lean(),
+      Staff.find({ _id: { $in: ids } }).select("username profilePicture").lean(),
+    ]);
+
+    const times = new Map(story.viewLog.map((v) => [v.viewerId, v.viewedAt]));
+
+    const viewers = [...users, ...staff]
+      .map((p) => ({ ...p, viewedAt: times.get(String(p._id)) || null }))
+      .sort((a, b) => (b.viewedAt || 0) - (a.viewedAt || 0));
+
+    res.status(200).json(viewers);
+  } catch (err) {
+    console.error("GET /story/:id/viewers failed:", err);
+    res.status(500).json({ message: "Failed to load viewers." });
   }
 });
 

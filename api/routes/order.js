@@ -23,7 +23,7 @@ const Staff = require("../models/staff");
 const sendPushToOwner = require("../utils/sendPush");
 const sendEmail = require("../utils/sendEmail");
 const { deliveryUpdateEmail } = require("../utils/emailTemplates");
-
+const { notify, notifyAdmins } = require("../utils/notify");
 const {
   computeDeliveryWindow,
 } = require("../utils/delivery");
@@ -397,15 +397,11 @@ router.post(
           scheduleErr
         );
       }
-      Staff.find({ isAdmin: true }).select("_id")
-        .then((admins) => Promise.all(admins.map((a) =>
-          sendPushToOwner(a._id, "Staff", {
-            title: "New order",
-            body: `${contact.name} placed an order.`,
-            url: "/", // your admin orders page
-          })
-        )))
-      .catch((err) => console.error("Order push failed:", err));
+      await notifyAdmins({
+        senderId: req.auth.id, senderModel: "User",
+        type: "order", text: `${contact.name} placed an order.`,
+        link: "/", // change to your admin orders page
+      }).catch((err) => console.error("Order alert failed:", err));
 
       return res.status(201).json(
         savedOrder
@@ -550,11 +546,12 @@ router.put(
 
       await order.save();
       if (order.status !== "pending") {
-        sendPushToOwner(order.customerId, "User", {
-          title: "Order update",
-          body: `Your order has been ${order.status}.`,
-          url: "/schedule",
-        }).catch((err) => console.error("Order push failed:", err));
+        await notify({
+          senderId: req.auth.id, senderModel: "Staff",
+          receiverId: order.customerId, receiverModel: "User",
+          type: "order", text: `Your order has been ${order.status}.`,
+          link: "/schedule",
+        });
       }
 
 
